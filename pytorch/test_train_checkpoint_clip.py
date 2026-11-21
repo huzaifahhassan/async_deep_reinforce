@@ -44,6 +44,29 @@ class TestSaveCheckpointAndClip(unittest.TestCase):
       self.assertTrue(os.path.exists(
         os.path.join(train.CLIP_DIR, "clip_00h00m_step0.mp4")))
 
+  def test_checkpoint_still_saved_when_clip_recording_fails(self):
+    orig_ckpt_dir = train.CHECKPOINT_DIR
+    orig_record_clip = train.record_clip
+    self.addCleanup(lambda: setattr(train, 'CHECKPOINT_DIR', orig_ckpt_dir))
+    self.addCleanup(lambda: setattr(train, 'record_clip', orig_record_clip))
+
+    def boom(*args, **kwargs):
+      raise RuntimeError("simulated clip failure")
+    train.record_clip = boom
+
+    with tempfile.TemporaryDirectory() as tmp:
+      train.CHECKPOINT_DIR = os.path.join(tmp, "ckpt")
+
+      model = GameACFFNetwork(ACTION_SIZE)
+      optimizer = torch.optim.RMSprop(model.parameters())
+
+      # must not raise -- a broken clip recorder must never take the
+      # checkpoint save (or the caller's poll loop) down with it
+      train._save_checkpoint_and_clip(model, optimizer, 0, 0.0, use_lstm=False)
+
+      self.assertTrue(os.path.exists(
+        os.path.join(train.CHECKPOINT_DIR, "checkpoint-0.pt")))
+
 
 class TestMaybeRecordBaseline(unittest.TestCase):
 

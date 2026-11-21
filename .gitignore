@@ -3,5 +3,7 @@ tmp/*
 old/*
 checkpoints*/*
 **/checkpoints*/*
+clips*/*
+**/clips*/*
 .venv/
 .claude/worktrees/

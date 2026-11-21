@@ -15,6 +15,7 @@ import os
 import re
 import signal
 import time
+import traceback
 
 import torch
 import torch.multiprocessing as mp
@@ -76,12 +77,19 @@ def _save_checkpoint_and_clip(global_model, optimizer, global_t, wall_t, use_lst
   }, _checkpoint_path(global_t))
   print("checkpoint saved at global_t={}".format(global_t))
 
-  clip_model = (GameACLSTMNetwork if use_lstm else GameACFFNetwork)(ACTION_SIZE)
-  clip_model.load_state_dict(global_model.state_dict())
-  clip_model.eval()
-  clip_path = _clip_path(global_t, wall_t)
-  record_clip(clip_model, clip_path, use_lstm)
-  print("clip saved to {}".format(clip_path))
+  # a broken clip recorder must never take the checkpoint save -- or the
+  # caller's poll loop -- down with it; the checkpoint above is what
+  # actually protects training progress, the clip is a bonus
+  try:
+    clip_model = (GameACLSTMNetwork if use_lstm else GameACFFNetwork)(ACTION_SIZE)
+    clip_model.load_state_dict(global_model.state_dict())
+    clip_model.eval()
+    clip_path = _clip_path(global_t, wall_t)
+    record_clip(clip_model, clip_path, use_lstm)
+    print("clip saved to {}".format(clip_path))
+  except Exception:
+    print("clip recording failed at global_t={}, continuing without it".format(global_t))
+    traceback.print_exc()
 
 
 def _maybe_record_baseline(checkpoint_path, global_model, optimizer, use_lstm):

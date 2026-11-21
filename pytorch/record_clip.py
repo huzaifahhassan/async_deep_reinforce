@@ -30,31 +30,35 @@ def record_clip(model, out_path, use_lstm, rand_seed=0):
   writer = None
   num_steps = CLIP_SECONDS * CLIP_FPS
 
-  for _ in range(num_steps):
-    s_t = torch.from_numpy(game_state.s_t).permute(2, 0, 1)
-    pi = model.run_policy(s_t).numpy()
-    action = choose_action(pi)
-    game_state.process(action)
+  try:
+    for _ in range(num_steps):
+      s_t = torch.from_numpy(game_state.s_t).permute(2, 0, 1)
+      pi = model.run_policy(s_t).numpy()
+      action = choose_action(pi)
+      game_state.process(action)
 
-    # capture the frame *after* the action lands, so it matches s_t1 (the
-    # same consequence-of-the-action the network will see next)
-    frame = game_state.ale.getScreenRGB()
-    frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
-    if CLIP_SCALE != 1:
-      frame = cv2.resize(frame, (frame.shape[1] * CLIP_SCALE, frame.shape[0] * CLIP_SCALE),
-                          interpolation=cv2.INTER_NEAREST)
+      # capture the frame *after* the action lands, so it matches s_t1 (the
+      # same consequence-of-the-action the network will see next)
+      frame = game_state.ale.getScreenRGB()
+      frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+      if CLIP_SCALE != 1:
+        frame = cv2.resize(frame, (frame.shape[1] * CLIP_SCALE, frame.shape[0] * CLIP_SCALE),
+                            interpolation=cv2.INTER_NEAREST)
 
-    if writer is None:
-      h, w = frame.shape[:2]
-      fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-      writer = cv2.VideoWriter(out_path, fourcc, CLIP_FPS, (w, h))
-    writer.write(frame)
+      if writer is None:
+        h, w = frame.shape[:2]
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        writer = cv2.VideoWriter(out_path, fourcc, CLIP_FPS, (w, h))
+        if not writer.isOpened():
+          raise RuntimeError("could not open video writer for {}".format(out_path))
+      writer.write(frame)
 
-    if game_state.terminal:
-      game_state.reset()
-      if use_lstm:
-        model.reset_state()
-    else:
-      game_state.update()
-
-  writer.release()
+      if game_state.terminal:
+        game_state.reset()
+        if use_lstm:
+          model.reset_state()
+      else:
+        game_state.update()
+  finally:
+    if writer is not None:
+      writer.release()

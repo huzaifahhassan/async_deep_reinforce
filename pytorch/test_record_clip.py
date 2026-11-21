@@ -32,6 +32,20 @@ class TestRecordClip(unittest.TestCase):
       record_clip(model, out_path, use_lstm=True)
       self.assertTrue(os.path.exists(out_path))
 
+  def test_raises_when_video_writer_fails_to_open(self):
+    model = GameACFFNetwork(ACTION_SIZE)
+    model.eval()
+    with tempfile.TemporaryDirectory() as tmp:
+      # a plain file where a directory is expected -- cv2.VideoWriter
+      # can never open a path under it, so this reliably forces the
+      # writer-failed-to-open path without depending on codec/OS specifics
+      blocking_file = os.path.join(tmp, "blocked")
+      open(blocking_file, "w").close()
+      out_path = os.path.join(blocking_file, "clip.mp4")
+
+      with self.assertRaises(RuntimeError):
+        record_clip(model, out_path, use_lstm=False)
+
 
 if __name__ == '__main__':
   unittest.main()
