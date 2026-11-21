@@ -4,3 +4,4 @@ old/*
 checkpoints*/*
 **/checkpoints*/*
 .venv/
+.claude/worktrees/
