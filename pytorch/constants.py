@@ -7,10 +7,15 @@ RMSP_ALPHA = 0.99 # decay parameter for RMSProp
 RMSP_EPSILON = 0.1 # epsilon parameter for RMSProp
 CHECKPOINT_DIR = 'checkpoints_pytorch'
 LOG_DIR = 'tmp/a3c_log_pytorch'
+SAVE_INTERVAL_SEC = 1800 # how often train.py checkpoints while training keeps running
+CLIP_DIR = 'clips_pytorch'
+CLIP_SECONDS = 15
+CLIP_FPS = 15  # ALE runs at 60Hz; frame_skip=4 -> 15 decision-steps/sec of real game time
+CLIP_SCALE = 3  # upscale factor; native ALE frame is 160x210
 INITIAL_ALPHA_LOW = 1e-4    # log_uniform low limit for learning rate
 INITIAL_ALPHA_HIGH = 1e-2   # log_uniform high limit for learning rate
 
-PARALLEL_SIZE = 8 # number of worker processes (each owns one GameState + one local model)
+PARALLEL_SIZE = 12 # number of worker processes (each owns one GameState + one local model)
 ROM = "pong.bin"     # Atari ROM, lives at the repo root (see game_state.py for path resolution)
 ACTION_SIZE = 3 # size of Pong's minimal action set -- must match what the ROM actually exposes
 
