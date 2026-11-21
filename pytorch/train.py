@@ -20,13 +20,15 @@ import torch
 import torch.multiprocessing as mp
 
 from model import GameACFFNetwork, GameACLSTMNetwork
+from record_clip import record_clip
 from shared_optim import SharedRMSprop
 from worker import worker
 
 from constants import (ACTION_SIZE, PARALLEL_SIZE, INITIAL_ALPHA_LOW,
                         INITIAL_ALPHA_HIGH, INITIAL_ALPHA_LOG_RATE,
-                        MAX_TIME_STEP, CHECKPOINT_DIR, RMSP_EPSILON,
-                        RMSP_ALPHA, GRAD_NORM_CLIP, USE_LSTM)
+                        MAX_TIME_STEP, CHECKPOINT_DIR, CLIP_DIR, RMSP_EPSILON,
+                        RMSP_ALPHA, GRAD_NORM_CLIP, USE_LSTM,
+                        SAVE_INTERVAL_SEC)
 
 
 def log_uniform(lo, hi, rate):
@@ -55,6 +57,39 @@ def _find_latest_checkpoint():
     m = re.search(r"checkpoint-(\d+)\.pt$", path)
     return int(m.group(1)) if m else -1
   return max(candidates, key=step_of)
+
+
+def _clip_path(global_t, elapsed_sec):
+  h, rem = divmod(int(elapsed_sec), 3600)
+  m = rem // 60
+  return os.path.join(CLIP_DIR, "clip_{:02d}h{:02d}m_step{}.mp4".format(h, m, global_t))
+
+
+def _save_checkpoint_and_clip(global_model, optimizer, global_t, wall_t, use_lstm):
+  if not os.path.exists(CHECKPOINT_DIR):
+    os.makedirs(CHECKPOINT_DIR)
+  torch.save({
+    "model": global_model.state_dict(),
+    "optimizer": optimizer.state_dict(),
+    "global_t": global_t,
+    "wall_t": wall_t,
+  }, _checkpoint_path(global_t))
+  print("checkpoint saved at global_t={}".format(global_t))
+
+  clip_model = (GameACLSTMNetwork if use_lstm else GameACFFNetwork)(ACTION_SIZE)
+  clip_model.load_state_dict(global_model.state_dict())
+  clip_model.eval()
+  clip_path = _clip_path(global_t, wall_t)
+  record_clip(clip_model, clip_path, use_lstm)
+  print("clip saved to {}".format(clip_path))
+
+
+def _maybe_record_baseline(checkpoint_path, global_model, optimizer, use_lstm):
+  # only the untouched random init, right after a fresh start, counts as
+  # the "before training" baseline -- never re-recorded on resume
+  if checkpoint_path:
+    return
+  _save_checkpoint_and_clip(global_model, optimizer, 0, 0.0, use_lstm)
 
 
 def main():
@@ -89,6 +124,8 @@ def main():
     global_t = 0
     wall_t = 0.0
 
+  _maybe_record_baseline(checkpoint_path, global_model, optimizer, USE_LSTM)
+
   # shared across worker processes: a step counter (protected by a lock,
   # since real OS processes -- unlike the TF version's Python threads --
   # have no GIL to make a lock-free += even approximately safe), and a
@@ -117,22 +154,21 @@ def main():
   signal.signal(signal.SIGINT, signal_handler)
 
   print('Press Ctrl+C to stop')
-  for p in processes:
-    p.join()
+  # poll instead of a blocking join() so a checkpoint can be written
+  # periodically *while the workers keep running*, not only after they
+  # all exit -- otherwise a process getting killed outright (no chance
+  # for the SIGINT handler above to fire) loses all training progress
+  last_save = time.time()
+  while any(p.is_alive() for p in processes):
+    time.sleep(5)
+    if time.time() - last_save >= SAVE_INTERVAL_SEC:
+      _save_checkpoint_and_clip(global_model, optimizer, counter.value,
+                                time.time() - start_time, USE_LSTM)
+      last_save = time.time()
 
   print('Now saving data. Please wait')
-
-  if not os.path.exists(CHECKPOINT_DIR):
-    os.makedirs(CHECKPOINT_DIR)
-
-  final_global_t = counter.value
-  wall_t = time.time() - start_time
-  torch.save({
-    "model": global_model.state_dict(),
-    "optimizer": optimizer.state_dict(),
-    "global_t": final_global_t,
-    "wall_t": wall_t,
-  }, _checkpoint_path(final_global_t))
+  _save_checkpoint_and_clip(global_model, optimizer, counter.value,
+                            time.time() - start_time, USE_LSTM)
 
 
 if __name__ == "__main__":
