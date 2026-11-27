@@ -1,0 +1,159 @@
+# Continuous-control counterpart of ../mujoco/worker.py, driving the custom
+# biped instead of Walker2d-v5. Same rollout/bootstrap/async-gradient-push
+# structure; the only biped-specific line is the `import biped_env` below,
+# which registers ENV_ID as a side effect before gym.make can find it.
+import time
+
+import numpy as np
+import torch
+import gymnasium as gym
+
+import biped_env  # noqa: F401 -- registers ENV_ID as an import side effect
+from model import GaussianACNetwork, step_loss
+from constants import (GAMMA, LOCAL_T_MAX, ENTROPY_BETA, OBS_SIZE,
+                        ACTION_SIZE, HIDDEN_SIZE, ENV_ID)
+
+LOG_INTERVAL = 100
+PERFORMANCE_LOG_INTERVAL = 1000
+
+
+def _to_tensor(obs):
+  return torch.from_numpy(obs).float().unsqueeze(0)
+
+
+def anneal_learning_rate(optimizer, initial_lr, global_t, max_global_time_step):
+  # linear decay from initial_lr down to 0 as the *shared* global_t
+  # approaches max_global_time_step -- see ../worker.py for why setting
+  # group['lr'] here is safe across processes
+  lr = initial_lr * (max_global_time_step - global_t) / max_global_time_step
+  lr = max(lr, 0.0)
+  for group in optimizer.param_groups:
+    group['lr'] = lr
+
+
+def ensure_shared_grads(local_model, global_model):
+  for local_param, global_param in zip(local_model.parameters(), global_model.parameters()):
+    global_param._grad = local_param.grad
+
+
+def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
+           initial_lr, max_global_time_step, start_time):
+  torch.manual_seed(113 * rank)
+  np.random.seed(113 * rank)
+
+  # rank 0 renders live so training progress can be watched on screen; the
+  # other 7 workers stay headless
+  env = gym.make(ENV_ID, render_mode="human" if rank == 0 else None)
+  obs, _ = env.reset(seed=113 * rank)
+  action_low = torch.from_numpy(env.action_space.low).float()
+  action_high = torch.from_numpy(env.action_space.high).float()
+
+  local_model = GaussianACNetwork(OBS_SIZE, ACTION_SIZE, HIDDEN_SIZE)
+
+  episode_reward = 0.0
+  local_t = 0
+  prev_local_t = 0
+  prev_loss_log_t = 0
+
+  while True:
+    if stop_flag.value:
+      break
+    with counter_lock:
+      global_t = counter.value
+    if global_t > max_global_time_step:
+      break
+
+    # copy weights from shared global model to local
+    local_model.load_state_dict(global_model.state_dict())
+
+    actions, rewards, means, stds, values = [], [], [], [], []
+    terminal_end = False
+    start_local_t = local_t
+
+    # play up to LOCAL_T_MAX steps (fewer if the episode ends first) before
+    # computing a gradient update -- see ../worker.py for why grad must
+    # stay enabled through this loop
+    for i in range(LOCAL_T_MAX):
+      obs_t = _to_tensor(obs)
+      mean, std, v = local_model(obs_t)
+      mean, std, v = mean[0], std[0], v[0]
+
+      dist = torch.distributions.Normal(mean, std)
+      action = dist.sample()
+      # clip only what actually gets executed in the env -- the log-prob
+      # used for the policy gradient below is still taken under the
+      # *unclipped* Gaussian, matching the paper's recipe for this
+      clipped_action = torch.clamp(action, action_low, action_high).numpy()
+
+      means.append(mean)
+      stds.append(std)
+      actions.append(action)
+      values.append(v)
+
+      if rank == 0 and local_t % LOG_INTERVAL == 0:
+        print("mean={} std={}".format(mean.detach().numpy(), std.detach().numpy()))
+        print(" V={}".format(v.item()))
+
+      obs, reward, terminated, truncated, info = env.step(clipped_action)
+      if rank == 0:
+        env.render()
+      terminal = terminated or truncated
+      episode_reward += reward
+
+      # no reward clipping here (unlike ../worker.py's Atari case) --
+      # MuJoCo's reward is already a dense, shaped scalar (forward velocity
+      # minus a control-cost penalty), and clipping would throw away
+      # exactly the magnitude information that makes that shaping useful
+      rewards.append(reward)
+
+      local_t += 1
+
+      if terminal:
+        terminal_end = True
+        print("worker {} episode_reward={:.2f}".format(rank, episode_reward))
+        episode_reward = 0.0
+        obs, _ = env.reset()
+        break
+
+    R = 0.0
+    if not terminal_end:
+      # rollout ended mid-episode: bootstrap the remaining return with the
+      # critic's own value estimate of the final state instead of 0
+      obs_t = _to_tensor(obs)
+      with torch.no_grad():
+        _, _, v_final = local_model(obs_t)
+      R = v_final[0].item()
+
+    # walk the rollout backwards accumulating the discounted n-step return,
+    # same backward loop as ../worker.py
+    total_loss = torch.zeros(())
+    for i in reversed(range(len(rewards))):
+      R = rewards[i] + GAMMA * R
+      advantage = (R - values[i]).detach()
+      total_loss = total_loss + step_loss(means[i], stds[i], values[i],
+                                          actions[i], advantage, R, ENTROPY_BETA)
+
+    # boundary-crossing check, not an exact modulo -- see ../worker.py
+    if rank == 0 and local_t - prev_loss_log_t >= LOG_INTERVAL:
+      prev_loss_log_t = local_t
+      print("worker 0 loss={:.4f} (avg/step={:.4f}) at local_t={}".format(
+          total_loss.item(), total_loss.item() / len(rewards), local_t))
+
+    anneal_learning_rate(optimizer, initial_lr, global_t, max_global_time_step)
+
+    local_model.zero_grad()
+    total_loss.backward()
+    ensure_shared_grads(local_model, global_model)
+    optimizer.step()
+
+    with counter_lock:
+      counter.value += (local_t - start_local_t)
+
+    if rank == 0 and local_t - prev_local_t >= PERFORMANCE_LOG_INTERVAL:
+      prev_local_t += PERFORMANCE_LOG_INTERVAL
+      elapsed_time = time.time() - start_time
+      steps_per_sec = global_t / elapsed_time if elapsed_time > 0 else 0.0
+      print("### Performance : {} STEPS in {:.0f} sec. {:.0f} STEPS/sec. {:.2f}M STEPS/hour".format(
+        global_t, elapsed_time, steps_per_sec, steps_per_sec * 3600 / 1000000.))
+
+  env.close()
