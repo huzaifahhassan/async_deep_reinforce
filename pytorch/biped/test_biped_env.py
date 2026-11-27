@@ -1,6 +1,9 @@
 import numpy as np
+import gymnasium as gym
 
+import biped_env  # noqa: F401 -- registers ENV_ID as an import side effect
 from biped_env import rotate_vector_by_quat, tilt_from_quat
+from constants import ENV_ID, OBS_SIZE, ACTION_SIZE
 
 
 def _axis_angle(axis, angle_rad):
@@ -39,3 +42,86 @@ def test_tilt_from_quat_combined_pitch_roll():
   q = _quat_mul(q_roll, q_pitch)
   tilt_deg = np.degrees(tilt_from_quat(q))
   assert abs(tilt_deg - 41.4096) < 0.01
+
+
+def test_registered_env_has_correct_shapes():
+  env = gym.make(ENV_ID)
+  assert env.observation_space.shape == (OBS_SIZE,)
+  assert env.action_space.shape == (ACTION_SIZE,)
+  env.close()
+
+
+def test_reset_returns_finite_obs_of_correct_shape():
+  env = gym.make(ENV_ID)
+  obs, info = env.reset(seed=0)
+  assert obs.shape == (OBS_SIZE,)
+  assert np.all(np.isfinite(obs))
+  env.close()
+
+
+def test_reset_noise_varies_across_seeds():
+  env = gym.make(ENV_ID)
+  obs1, _ = env.reset(seed=1)
+  obs2, _ = env.reset(seed=2)
+  assert not np.allclose(obs1, obs2)
+  env.close()
+
+
+def test_step_zero_action_from_upright_is_healthy_and_near_healthy_reward():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  obs, reward, terminated, truncated, info = env.step(np.zeros(ACTION_SIZE))
+  assert obs.shape == (OBS_SIZE,)
+  assert not terminated
+  assert abs(reward - 1.0) < 0.1  # healthy_reward=1 dominates near-zero velocity/action
+  env.close()
+
+
+def test_step_action_at_actuator_bounds_does_not_error():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  obs, reward, terminated, truncated, info = env.step(env.action_space.high)
+  assert np.all(np.isfinite(obs))
+  env.close()
+
+
+def test_random_rollout_stays_finite_or_terminates():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  for _ in range(200):
+    action = env.action_space.sample()
+    obs, reward, terminated, truncated, info = env.step(action)
+    assert np.all(np.isfinite(obs))
+    assert np.isfinite(reward)
+    if terminated or truncated:
+      env.reset(seed=0)
+  env.close()
+
+
+def test_tilt_boundary_49_9_degrees_stays_healthy():
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  qpos = env.data.qpos.copy()
+  half = np.radians(49.9) / 2
+  qpos[3:7] = [np.cos(half), 0, np.sin(half), 0]  # pure pitch, tilt == angle exactly
+  env.set_state(qpos, env.data.qvel)
+  _, _, terminated, _, _ = env.step(np.zeros(ACTION_SIZE))
+  assert not terminated
+  env.close()
+
+
+def test_tilt_boundary_50_1_degrees_terminates():
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  qpos = env.data.qpos.copy()
+  half = np.radians(50.1) / 2
+  qpos[3:7] = [np.cos(half), 0, np.sin(half), 0]
+  env.set_state(qpos, env.data.qvel)
+  _, _, terminated, _, _ = env.step(np.zeros(ACTION_SIZE))
+  assert terminated
+  env.close()
+
+
+def test_reimporting_biped_env_does_not_raise():
+  import importlib
+  importlib.reload(biped_env)  # must not raise on double-registration
