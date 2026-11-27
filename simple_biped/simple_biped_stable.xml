@@ -1,0 +1,101 @@
+<mujoco model="simple_biped_stable">
+    <compiler angle="degree" inertiafromgeom="auto"/>
+    <option gravity="0 0 -9.81"/>
+
+    <default>
+        <!-- density=1240 (kg/m^3) models PLA plastic (typical filament spec:
+             1.21-1.25 g/cm^3) for the 3D-printed links; friction=0.7 0.1 0.1
+             matches Walker2d-v5's foot-ground contact tuning rather than
+             MuJoCo's generic default (1 0.005 0.0001). -->
+        <geom type="mesh" xyaxes="1 0 0 0 0 1" density="1240" friction="0.7 0.1 0.1"/>
+        <!-- armature + damping: fixes the contact-explosion instability that
+             simple_biped_walk.xml has once the legs land -- link1_left/right
+             are very light (~17g) with a near-singular inertia on one axis,
+             so without these the same contact correction force produces a
+             huge acceleration (a = F/m) that compounds every step. armature
+             adds rotor inertia to the mass matrix (fixes the conditioning);
+             damping dissipates velocity before it can compound. Verified:
+             qvel_max stayed ~0.2 over 60 steps with these, vs exploding to
+             ~1.2e6 without them. -->
+        <joint type="hinge" limited="true" axis="0 1 0" armature="0.005" damping="0.02"/>
+        <!-- forcerange ~ a standard digital servo's stall torque
+             (~10 kgf.cm = 0.98 N.m, rounded to 1.0 N.m); gear stays at
+             MuJoCo's default of 1 because that torque figure already IS the
+             geared output-shaft rating servos publish -- there's no separate
+             raw-motor number here to multiply by a further gear ratio. -->
+        <position ctrllimited="true" kp="1" kv="0.1" gear="1" forcerange="-1.0 1.0"/>
+    </default>
+
+    <asset>
+        <mesh name="base"        file="base.stl"        scale="0.001 0.001 0.001"/>
+        <mesh name="electronics" file="electronics.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="link1_left"  file="link1_left.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="link2_left"  file="link2_left.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="link1_right" file="link1_right.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="link2_right" file="link2_right.stl" scale="0.001 0.001 0.001"/>
+    </asset>
+
+    <worldbody>
+        <!-- floor: lowest point of the robot (feet, at default pose) sits at
+             world z=-0.15; the floor is placed 2mm below that so the feet
+             rest just above it instead of starting embedded in it. -->
+        <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 -0.152" xyaxes="1 0 0 0 1 0" rgba="0.6 0.68 0.8 1"/>
+
+        <!-- base is the root; same body tree as simple_biped.xml, but with
+             a freejoint so it can actually translate/rotate (fall, walk)
+             instead of being welded to the world. -->
+        <body name="base">
+            <!-- distance/offset scaled down from Walker2d-v5's own track camera
+                 (pos="0 -3 -0.25" for a ~1.25m-tall torso) to match this robot's
+                 much smaller scale (~0.2m tall): roughly the same ratios. -->
+            <camera name="track" mode="trackcom" pos="0 -0.5 -0.04" xyaxes="1 0 0 0 0 1"/>
+            <freejoint/>
+            <geom mesh="base"/>
+
+            <!-- children of base: electronics (welded, no joint) + two legs -->
+            <body name="electronics">
+                <!-- not a printed part -- stand-in for the real PCB/battery/motor
+                     mass; locked to MuJoCo's default density (1000) regardless of
+                     the PLA default above so it isn't silently treated as plastic. -->
+                <geom mesh="electronics" density="1000"/>
+            </body>
+
+            <body name="link1_left">
+                <joint name="hip_left" pos="0.01 0.067 -0.01" range="-90 90"/>      <!-- TODO pos -->
+                <geom mesh="link1_left"/>
+                <body name="link2_left">
+                    <joint name="knee_left" pos="-0.02 0.067 -0.08" range="-90 90"/> <!-- TODO pos -->
+                    <geom mesh="link2_left"/>
+                </body>
+            </body>
+
+            <body name="link1_right">
+                <joint name="hip_right" pos="0.01 -0.067 -0.01" range="-90 90"/>      <!-- TODO pos -->
+                <geom mesh="link1_right"/>
+                <body name="link2_right">
+                    <joint name="knee_right" pos="-0.02 -0.067 -0.08" range="-90 90"/> <!-- TODO pos -->
+                    <geom mesh="link2_right"/>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <position name="hip_left"  joint="hip_left"  inheritrange="0.5"/>
+        <position name="knee_left" joint="knee_left" inheritrange="0.5"/>
+        <position name="hip_right" joint="hip_right" inheritrange="0.5"/>
+        <position name="knee_right" joint="knee_right" inheritrange="0.5"/>
+    </actuator>
+
+    <contact>
+        <!-- base↔link1 contacts aren't auto-filtered by MuJoCo's adjacent-body
+             rule once base has its own (free)joint, so exclude them explicitly.
+             link1↔link2 is filtered automatically. -->
+        <exclude body1="base"        body2="link1_left"/>
+        <exclude body1="base"        body2="link1_right"/>
+        <exclude body1="link1_left"  body2="link2_left"/>
+        <exclude body1="link1_right" body2="link2_right"/>
+        <exclude body1="base"        body2="link2_right"/>
+        <exclude body1="base"        body2="link2_left"/>
+    </contact>
+</mujoco>

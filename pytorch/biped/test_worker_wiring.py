@@ -6,6 +6,11 @@ import gymnasium as gym
 
 
 def test_worker_import_registers_env_as_side_effect():
+  # force a fresh import regardless of what earlier tests in this run have
+  # already cached, so this actually proves worker.py imports biped_env
+  # itself rather than relying on another test having done it first
+  sys.modules.pop('worker', None)
+  sys.modules.pop('biped_env', None)
   import worker  # noqa: F401
   assert 'biped_env' in sys.modules
 

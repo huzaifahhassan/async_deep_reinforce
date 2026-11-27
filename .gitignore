@@ -7,3 +7,9 @@ clips*/*
 **/clips*/*
 .venv/
 .claude/worktrees/
+.superpowers/
+
+# MuJoCo viewer/compiler debug dumps and build artifacts, not source
+MUJOCO_LOG.TXT
+MJMODEL.TXT
+*.mjb
