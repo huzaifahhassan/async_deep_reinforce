@@ -1,0 +1,174 @@
+import numpy as np
+import gymnasium as gym
+
+import biped_env  # noqa: F401 -- registers ENV_ID as an import side effect
+from biped_env import rotate_vector_by_quat, tilt_from_quat
+from constants import ENV_ID, OBS_SIZE, ACTION_SIZE, MAX_EPISODE_STEPS
+
+
+def _axis_angle(axis, angle_rad):
+  h = angle_rad / 2
+  s = np.sin(h)
+  return np.array([np.cos(h), axis[0] * s, axis[1] * s, axis[2] * s])
+
+
+def _quat_mul(a, b):
+  aw, ax, ay, az = a
+  bw, bx, by, bz = b
+  return np.array([
+      aw * bw - ax * bx - ay * by - az * bz,
+      aw * bx + ax * bw + ay * bz - az * by,
+      aw * by - ax * bz + ay * bw + az * bx,
+      aw * bz + ax * by - ay * bx + az * bw,
+  ])
+
+
+def test_tilt_from_quat_upright_is_zero():
+  assert abs(tilt_from_quat(np.array([1.0, 0.0, 0.0, 0.0]))) < 1e-9
+
+
+def test_tilt_from_quat_pure_yaw_is_zero():
+  # 45 deg rotation about the vertical (z) axis is a turn, not a tilt
+  q = _axis_angle(np.array([0., 0., 1.]), np.radians(45))
+  assert abs(tilt_from_quat(q)) < 1e-9
+
+
+def test_tilt_from_quat_combined_pitch_roll():
+  # pitch=30 deg (body y), then roll=30 deg (body x), composed q = q_roll * q_pitch.
+  # Verified numerically this session: g_body = (0.4330127, -0.5, -0.75),
+  # tilt = arccos(0.75) = 41.4096 deg -- NOT 30, because the two don't decouple.
+  q_pitch = _axis_angle(np.array([0., 1., 0.]), np.radians(30))
+  q_roll = _axis_angle(np.array([1., 0., 0.]), np.radians(30))
+  q = _quat_mul(q_roll, q_pitch)
+  tilt_deg = np.degrees(tilt_from_quat(q))
+  assert abs(tilt_deg - 41.4096) < 0.01
+
+
+def test_registered_env_has_correct_shapes():
+  env = gym.make(ENV_ID)
+  assert env.observation_space.shape == (OBS_SIZE,)
+  assert env.action_space.shape == (ACTION_SIZE,)
+  env.close()
+
+
+def test_reset_returns_finite_obs_of_correct_shape():
+  env = gym.make(ENV_ID)
+  obs, info = env.reset(seed=0)
+  assert obs.shape == (OBS_SIZE,)
+  assert np.all(np.isfinite(obs))
+  env.close()
+
+
+def test_reset_noise_varies_across_seeds():
+  env = gym.make(ENV_ID)
+  obs1, _ = env.reset(seed=1)
+  obs2, _ = env.reset(seed=2)
+  assert not np.allclose(obs1, obs2)
+  env.close()
+
+
+def test_step_zero_action_from_upright_is_healthy_and_near_healthy_reward():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  obs, reward, terminated, truncated, info = env.step(np.zeros(ACTION_SIZE))
+  assert obs.shape == (OBS_SIZE,)
+  assert not terminated
+  assert abs(reward - 1.0) < 0.1  # healthy_reward=1 dominates near-zero velocity/action
+  env.close()
+
+
+def test_step_action_at_actuator_bounds_does_not_error():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  obs, reward, terminated, truncated, info = env.step(env.action_space.high)
+  assert np.all(np.isfinite(obs))
+  env.close()
+
+
+def test_random_rollout_stays_finite_or_terminates():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  for _ in range(200):
+    action = env.action_space.sample()
+    obs, reward, terminated, truncated, info = env.step(action)
+    assert np.all(np.isfinite(obs))
+    assert np.isfinite(reward)
+    if terminated or truncated:
+      env.reset(seed=0)
+  env.close()
+
+
+def test_tilt_boundary_49_9_degrees_stays_healthy():
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  qpos = env.data.qpos.copy()
+  half = np.radians(49.9) / 2
+  qpos[3:7] = [np.cos(half), 0, np.sin(half), 0]  # pure pitch, tilt == angle exactly
+  env.set_state(qpos, env.data.qvel)
+  _, _, terminated, _, _ = env.step(np.zeros(ACTION_SIZE))
+  assert not terminated
+  env.close()
+
+
+def test_tilt_boundary_50_1_degrees_terminates():
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  qpos = env.data.qpos.copy()
+  half = np.radians(50.1) / 2
+  qpos[3:7] = [np.cos(half), 0, np.sin(half), 0]
+  env.set_state(qpos, env.data.qvel)
+  _, _, terminated, _, _ = env.step(np.zeros(ACTION_SIZE))
+  assert terminated
+  env.close()
+
+
+def _terminates_at_height(height):
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  floor_z = env.model.geom("floor").pos[2]
+  qpos = env.init_qpos.copy()
+  qpos[2] = floor_z + height
+  env.set_state(qpos, np.zeros(env.model.nv))
+  healthy = env.is_healthy
+  env.close()
+  return not healthy
+
+
+def test_default_pose_height_above_floor_is_about_0_197():
+  env = gym.make(ENV_ID).unwrapped
+  env.reset(seed=0)
+  assert abs(env.base_height - 0.1974) < 0.006  # 5 mm reset noise
+  env.close()
+
+
+def test_height_limits_are_measured_from_the_floor():
+  assert _terminates_at_height(0.099)
+  assert not _terminates_at_height(0.101)
+  assert not _terminates_at_height(0.249)
+  assert _terminates_at_height(0.251)
+
+
+def test_action_and_observation_layout():
+  env = gym.make(ENV_ID).unwrapped
+  assert (env.model.nq, env.model.nv, env.model.nu) == (15, 14, 8)
+  assert np.allclose(np.degrees(env.action_space.high), 70, atol=1e-3)
+  assert np.allclose(np.degrees(env.action_space.low), -70, atol=1e-3)
+  names = [env.model.actuator(i).name for i in range(8)]
+  joints = [env.model.joint(i).name for i in range(1, 9)]
+  assert names == joints
+  env.close()
+
+
+def test_holding_default_pose_survives_a_full_episode():
+  env = gym.make(ENV_ID)
+  env.reset(seed=0)
+  for _ in range(MAX_EPISODE_STEPS):
+    _, _, terminated, truncated, _ = env.step(np.zeros(ACTION_SIZE))
+    assert not terminated
+  assert truncated
+  env.close()
+
+
+def test_reimporting_biped_env_does_not_raise():
+  import importlib
+  importlib.reload(biped_env)  # must not raise on double-registration

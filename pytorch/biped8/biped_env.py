@@ -1,0 +1,118 @@
+# Custom Gymnasium MuJoCo environment for the 3D-printed biped
+# (8dof_biped/8dof_biped_stable.xml), mirroring Walker2d-v5's own
+# MujocoEnv subclass structure (gymnasium/envs/mujoco/walker2d_v5.py),
+# which this project already traces end to end -- see
+# docs/superpowers/specs/2026-11-27-simple-biped-env-design.md.
+import os
+
+import numpy as np
+import gymnasium as gym
+from gymnasium.envs.mujoco import MujocoEnv
+from gymnasium.spaces import Box
+
+from constants import (ENV_ID, OBS_SIZE, ACTION_SIZE, FRAME_SKIP,
+                        HEALTHY_HEIGHT_RANGE, TILT_LIMIT, CTRL_COST_WEIGHT,
+                        RESET_NOISE_SCALE, HEALTHY_REWARD,
+                        FORWARD_REWARD_WEIGHT, MAX_EPISODE_STEPS)
+
+_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "..", "..", "8dof_biped", "8dof_biped_stable.xml")
+
+
+def rotate_vector_by_quat(q, v):
+  """Rotate vector v (length 3) by quaternion q ([w, x, y, z]), using the
+  optimized formula verified this session against MuJoCo's own
+  mju_rotVecQuat: t = 2 * cross(q_xyz, v); result = v + w*t + cross(q_xyz, t)."""
+  w = q[0]
+  q_xyz = q[1:4]
+  t = 2.0 * np.cross(q_xyz, v)
+  return v + w * t + np.cross(q_xyz, t)
+
+
+def _conj(q):
+  return np.array([q[0], -q[1], -q[2], -q[3]])
+
+
+def tilt_from_quat(q):
+  """Angle (radians) between the body's own up-axis and world vertical --
+  order-independent, unlike separately decomposing pitch/roll (see the
+  design doc's Section 3 for the numerical case that motivated this)."""
+  g_body = rotate_vector_by_quat(_conj(q), np.array([0.0, 0.0, -1.0]))
+  return np.arccos(np.clip(-g_body[2], -1.0, 1.0))
+
+
+class BipedEnv(MujocoEnv):
+  """Standing task for the 3D-printed biped. Observation: z (1) + orientation
+  quaternion (4) + 8 joint angles + qvel (14) = 27. Action: target angle for
+  each of the 8 leg joints, written to the <position> PD actuators' ctrl."""
+
+  metadata = {
+      "render_modes": ["human", "rgb_array", "depth_array", "rgbd_tuple"],
+  }
+
+  def __init__(self, **kwargs):
+    observation_space = Box(low=-np.inf, high=np.inf, shape=(OBS_SIZE,), dtype=np.float64)
+    MujocoEnv.__init__(self, _MODEL_PATH, FRAME_SKIP,
+                        observation_space=observation_space, **kwargs)
+    self.metadata["render_fps"] = int(np.round(1.0 / self.dt))
+
+  def _get_obs(self):
+    position = self.data.qpos.flat[2:]  # drop x, y -- not just x, this robot isn't planar
+    velocity = np.clip(self.data.qvel.flat, -10, 10)
+    return np.concatenate([position, velocity])
+
+  @property
+  def base_height(self):
+    """Height of the Base origin above the floor. qpos[2] alone is not a
+    height: it is world z, which is about 0 at reset because the XML puts
+    the floor below the origin."""
+    return self.data.qpos[2] - self.model.geom("floor").pos[2]
+
+  @property
+  def is_healthy(self):
+    min_height, max_height = HEALTHY_HEIGHT_RANGE
+    healthy_z = min_height < self.base_height < max_height # healthy_z is True if the height is within the healthy range
+    tilt = tilt_from_quat(self.data.qpos[3:7]) 
+    healthy_tilt = tilt < TILT_LIMIT # healthy_tilt is True if tilt is less than the tilt limit
+    return healthy_z and healthy_tilt
+
+  def reset_model(self):
+    noise_low = -RESET_NOISE_SCALE
+    noise_high = RESET_NOISE_SCALE
+    qpos = self.init_qpos + self.np_random.uniform(
+        low=noise_low, high=noise_high, size=self.model.nq)
+    qvel = self.init_qvel + self.np_random.uniform(
+        low=noise_low, high=noise_high, size=self.model.nv)
+    self.set_state(qpos, qvel)
+    return self._get_obs()
+
+  def step(self, action):
+    x_position_before = self.data.qpos[0]
+    self.do_simulation(action, self.frame_skip) # this just runs the actions not return as of yet
+    x_position_after = self.data.qpos[0]
+    x_velocity = (x_position_after - x_position_before) / self.dt
+
+    healthy = self.is_healthy
+    forward_reward = FORWARD_REWARD_WEIGHT * x_velocity 
+    healthy_reward = HEALTHY_REWARD if healthy else 0.0
+    ctrl_cost = CTRL_COST_WEIGHT * np.sum(np.square(action))
+    reward = forward_reward + healthy_reward - ctrl_cost
+
+    terminated = not healthy # if healthy then not terminated, if not healthy then terminated
+    observation = self._get_obs()
+    info = {
+        "x_position": x_position_after,
+        "x_velocity": x_velocity,
+        "reward_forward": forward_reward,
+        "reward_survive": healthy_reward,
+        "reward_ctrl": -ctrl_cost,
+    }
+
+    if self.render_mode == "human":
+      self.render()
+    return observation, reward, terminated, False, info
+
+
+if ENV_ID not in gym.envs.registry:
+  gym.register(id=ENV_ID, entry_point=f"{__name__}:BipedEnv",
+               max_episode_steps=MAX_EPISODE_STEPS)

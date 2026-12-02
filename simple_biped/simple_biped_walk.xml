@@ -1,0 +1,75 @@
+<mujoco model="simple_biped_walk">
+    <compiler angle="degree"/>
+
+    <default>
+        <geom type="mesh" xyaxes="1 0 0 0 0 1"/>
+        <joint type="hinge" limited="true" axis="0 1 0"/>
+        <position ctrllimited="true" kp="1" kv="0.1"/>
+    </default>
+
+    <asset>
+        <mesh name="base"        file="base.stl"        scale="0.001 0.001 0.001"/>
+        <mesh name="electronics" file="electronics.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="link1_left"  file="link1_left.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="link2_left"  file="link2_left.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="link1_right" file="link1_right.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="link2_right" file="link2_right.stl" scale="0.001 0.001 0.001"/>
+    </asset>
+
+    <worldbody>
+        <!-- floor: lowest point of the robot (feet, at default pose) sits at
+             world z=-0.15; the floor is placed 2mm below that so the feet
+             rest just above it instead of starting embedded in it. -->
+        <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 -0.152" xyaxes="1 0 0 0 1 0" rgba="0.6 0.68 0.8 1"/>
+
+        <!-- base is the root; same body tree as simple_biped.xml, but with
+             a freejoint so it can actually translate/rotate (fall, walk)
+             instead of being welded to the world. -->
+        <body name="base">
+            <freejoint/>
+            <geom mesh="base"/>
+
+            <!-- children of base: electronics (welded, no joint) + two legs -->
+            <body name="electronics">
+                <geom mesh="electronics"/>
+            </body>
+
+            <body name="link1_left">
+                <joint name="hip_left" pos="0.01 0.067 -0.01" range="-90 90"/>      <!-- TODO pos -->
+                <geom mesh="link1_left"/>
+                <body name="link2_left">
+                    <joint name="knee_left" pos="-0.02 0.067 -0.08" range="-90 90"/> <!-- TODO pos -->
+                    <geom mesh="link2_left"/>
+                </body>
+            </body>
+
+            <body name="link1_right">
+                <joint name="hip_right" pos="0.01 -0.067 -0.01" range="-90 90"/>      <!-- TODO pos -->
+                <geom mesh="link1_right"/>
+                <body name="link2_right">
+                    <joint name="knee_right" pos="-0.02 -0.067 -0.08" range="-90 90"/> <!-- TODO pos -->
+                    <geom mesh="link2_right"/>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <position name="hip_left"  joint="hip_left"  inheritrange="0.5"/>
+        <position name="knee_left" joint="knee_left" inheritrange="0.5"/>
+        <position name="hip_right" joint="hip_right" inheritrange="0.5"/>
+        <position name="knee_right" joint="knee_right" inheritrange="0.5"/>
+    </actuator>
+
+    <contact>
+        <!-- base↔link1 contacts aren't auto-filtered by MuJoCo's adjacent-body
+             rule once base has its own (free)joint, so exclude them explicitly.
+             link1↔link2 is filtered automatically. -->
+        <exclude body1="base"        body2="link1_left"/>
+        <exclude body1="base"        body2="link1_right"/>
+        <exclude body1="link1_left"  body2="link2_left"/>
+        <exclude body1="link1_right" body2="link2_right"/>
+        <exclude body1="base"        body2="link2_right"/>
+        <exclude body1="base"        body2="link2_left"/>
+    </contact>
+</mujoco>

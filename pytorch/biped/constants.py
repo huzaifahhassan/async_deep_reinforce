@@ -19,7 +19,7 @@ CTRL_COST_WEIGHT = 1e-3         # Walker2d-v5 default
 RESET_NOISE_SCALE = 5e-3        # Walker2d-v5 default; uniform noise on every qpos/qvel at reset
 HEALTHY_REWARD = 1              # Walker2d-v5 default, per-step alive bonus
 FORWARD_REWARD_WEIGHT = 2       # inert while standing is the task, load-bearing once walking is
-MAX_EPISODE_STEPS = 1500
+MAX_EPISODE_STEPS = 300
 
 LOCAL_T_MAX = 20 # steps a worker plays before it bootstraps + syncs (the "n" in n-step returns)
 RMSP_ALPHA = 0.99 # decay parameter for RMSProp

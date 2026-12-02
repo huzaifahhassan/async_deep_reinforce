@@ -19,7 +19,8 @@ from worker import worker
 from constants import (OBS_SIZE, ACTION_SIZE, HIDDEN_SIZE, PARALLEL_SIZE,
                         INITIAL_ALPHA_LOW, INITIAL_ALPHA_HIGH,
                         INITIAL_ALPHA_LOG_RATE, MAX_TIME_STEP, CHECKPOINT_DIR,
-                        RMSP_EPSILON, RMSP_ALPHA, GRAD_NORM_CLIP)
+                        RMSP_EPSILON, RMSP_ALPHA, GRAD_NORM_CLIP,
+                        SAVE_INTERVAL_SEC)
 
 
 def log_uniform(lo, hi, rate):
@@ -96,23 +97,32 @@ def main():
 
   signal.signal(signal.SIGINT, signal_handler)
 
+  def save_checkpoint():
+    if not os.path.exists(CHECKPOINT_DIR):
+      os.makedirs(CHECKPOINT_DIR)
+    t = counter.value
+    torch.save({
+      "model": global_model.state_dict(),
+      "optimizer": optimizer.state_dict(),
+      "global_t": t,
+      "wall_t": time.time() - start_time,
+    }, _checkpoint_path(t))
+    print("checkpoint saved at global_t={}".format(t))
+
   print('Press Ctrl+C to stop')
-  for p in processes:
-    p.join()
+  # poll instead of a blocking join() so a checkpoint can be written
+  # periodically *while the workers keep running*, not only after they
+  # all exit -- otherwise a process getting killed outright (no chance
+  # for the SIGINT handler above to fire) loses all training progress
+  last_save = time.time()
+  while any(p.is_alive() for p in processes):
+    time.sleep(5)
+    if time.time() - last_save >= SAVE_INTERVAL_SEC:
+      save_checkpoint()
+      last_save = time.time()
 
   print('Now saving data. Please wait')
-
-  if not os.path.exists(CHECKPOINT_DIR):
-    os.makedirs(CHECKPOINT_DIR)
-
-  final_global_t = counter.value
-  wall_t = time.time() - start_time
-  torch.save({
-    "model": global_model.state_dict(),
-    "optimizer": optimizer.state_dict(),
-    "global_t": final_global_t,
-    "wall_t": wall_t,
-  }, _checkpoint_path(final_global_t))
+  save_checkpoint()
 
 
 if __name__ == "__main__":

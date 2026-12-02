@@ -1,0 +1,198 @@
+<mujoco model="8dof_biped_stable">
+    <compiler angle="degree" inertiafromgeom="auto"/>
+    <option gravity="0 0 -9.81"/>
+
+    <default>
+        <!-- density=1200 (kg/m^3) is the plastic density used for the 3D-printed links; friction=0.7 0.1 0.1
+             matches Walker2d-v5's foot-ground contact tuning rather than
+             MuJoCo's generic default (1 0.005 0.0001). -->
+        <geom type="mesh" xyaxes="0 -1 0 1 0 0" density="1200" friction="0.7 0.1 0.1" rgba="0.15 0.4 0.9 1"/>
+        <!-- true solid volume; the default ("legacy") counts holes and cavities
+             as plastic, roughly doubling this robot's weight. -->
+        <mesh inertia="exact"/>
+        <!-- armature + damping: fixes the contact-explosion instability that
+             simple_biped_walk.xml has once the legs land -- link1_left/right
+             are very light (~17g) with a near-singular inertia on one axis,
+             so without these the same contact correction force produces a
+             huge acceleration (a = F/m) that compounds every step. armature
+             adds rotor inertia to the mass matrix (fixes the conditioning);
+             damping dissipates velocity before it can compound. Verified:
+             qvel_max stayed ~0.2 over 60 steps with these, vs exploding to
+             ~1.2e6 without them. -->
+        <joint type="hinge" limited="true" axis="0 1 0" armature="0.005" damping="0.02"/>
+        <!-- forcerange ~ a standard digital servo's stall torque
+             (~10 kgf.cm = 0.98 N.m, rounded to 1.0 N.m); gear stays at
+             MuJoCo's default of 1 because that torque figure already IS the
+             geared output-shaft rating servos publish -- there's no separate
+             raw-motor number here to multiply by a further gear ratio. -->
+        <position ctrllimited="true" kp="1" kv="0.1" gear="1" forcerange="-1.0 1.0"/>
+
+        <!-- sideways-tilt joints (about x): roll-to-Base and foot-to-lower.
+             Inherits everything else from the joint default above. -->
+        <default class="roll">
+            <joint axis="1 0 0"/>
+        </default>
+    </default>
+
+    <asset>
+        <mesh name="Base"        file="Base.stl"        scale="0.001 0.001 0.001"/>
+        <mesh name="electronics" file="electronics.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="left_roll"   file="left_roll.stl"   scale="0.001 0.001 0.001"/>
+        <mesh name="left_upper"  file="left_upper.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="left_lower"  file="left_lower.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="left_foot"   file="left_foot.stl"   scale="0.001 0.001 0.001"/>
+        <mesh name="right_roll"  file="right_roll.stl"  scale="0.001 0.001 0.001"/>
+        <mesh name="right_upper" file="right_upper.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="right_lower" file="right_lower.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="right_foot"  file="right_foot.stl"  scale="0.001 0.001 0.001"/>
+    </asset>
+
+    <worldbody>
+        <!-- floor: the soles sit at z=-0.19539 in the default pose; the floor
+             is placed 2mm below that so the feet rest just above it instead
+             of starting embedded in it. -->
+        <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 -0.1974" xyaxes="1 0 0 0 1 0" rgba="1 1 1 1"/>
+
+        <light name="key"  directional="true" pos="1 -1 2"  dir="-0.4 0.4 -1" diffuse="0.5 0.5 0.5" specular="0.1 0.1 0.1" castshadow="true"/>
+        <light name="fill" directional="true" pos="-1 1 2" dir="0.4 -0.5 -1" diffuse="0.3 0.3 0.3" specular="0 0 0" castshadow="false"/>
+
+        <!-- obstacles: low fixed boxes, size = half-lengths, resting on the floor.
+             The robot starts clear of all of them. Forward is +x. type and
+             xyaxes are set so they do not inherit the mesh defaults. -->
+        <geom name="obstacle1" type="box" size="0.01 0.06 0.005" pos="0.2 0.07 -0.1924" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle2" type="box" size="0.015 0.06 0.0075" pos="0.32 -0.08 -0.1899" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle3" type="box" size="0.01 0.08 0.01" pos="0.45 0.04 -0.1874" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle4" type="box" size="0.02 0.05 0.005" pos="0.6 -0.06 -0.1924" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle5" type="box" size="0.015 0.07 0.01" pos="0.75 0.06 -0.1874" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle6" type="box" size="0.01 0.08 0.005" pos="-0.22 0 -0.1924" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle7" type="box" size="0.06 0.01 0.005" pos="0 0.24 -0.1924" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+        <geom name="obstacle8" type="box" size="0.06 0.01 0.0075" pos="0 -0.24 -0.1899" xyaxes="1 0 0 0 1 0" rgba="0.95 0.55 0.1 1"/>
+
+        <!-- base is the root; same body tree as simple_biped.xml, but with
+             a freejoint so it can actually translate/rotate (fall, walk)
+             instead of being welded to the world. -->
+        <body name="Base">
+            <!-- distance/offset scaled down from Walker2d-v5's own track camera
+                 (pos="0 -3 -0.25" for a ~1.25m-tall torso) to match this robot's
+                 much smaller scale (~0.2m tall): roughly the same ratios. -->
+            <camera name="track" mode="trackcom" pos="0 -0.5 -0.04" xyaxes="1 0 0 0 0 1"/>
+            <freejoint/>
+            <geom mesh="Base"/>
+
+            <!-- children of base: electronics (welded, no joint) + two legs -->
+            <body name="electronics">
+                <!-- not a printed part -- stand-in for the real PCB/battery/motor
+                     mass; fixed at 250 g. Servos, wires and bolts are not modeled. -->
+                <geom mesh="electronics" mass="0.25"/>
+            </body>
+
+            <!-- each leg: roll -> upper -> lower -> foot. Joint pos are from
+                 Fusion (left = right mirrored in y); all hinges are limited to +-70 deg. -->
+            <body name="left_roll">
+                <joint name="left_roll" class="roll" pos="-0.044306 0.037875 -0.030269" range="-70 70"/>
+                <geom mesh="left_roll"/>
+                <body name="left_upper">
+                    <joint name="left_upper" pos="-0.024081 0.017475 -0.030538" range="-70 70"/>
+                    <geom mesh="left_upper"/>
+                    <body name="left_lower">
+                        <joint name="left_lower" pos="-0.024081 0.034925 -0.089894" range="-70 70"/>
+                        <geom mesh="left_lower"/>
+                        <body name="left_foot">
+                            <joint name="left_foot" class="roll" pos="-0.048181 0.037875 -0.164393" range="-70 70"/>
+                            <geom mesh="left_foot"/>
+                        </body>
+                    </body>
+                </body>
+            </body>
+
+            <body name="right_roll">
+                <joint name="right_roll" class="roll" pos="-0.044306 -0.037875 -0.030269" range="-70 70"/>
+                <geom mesh="right_roll"/>
+                <body name="right_upper">
+                    <joint name="right_upper" pos="-0.024081 -0.017475 -0.030538" range="-70 70"/>
+                    <geom mesh="right_upper"/>
+                    <body name="right_lower">
+                        <joint name="right_lower" pos="-0.024081 -0.034925 -0.089894" range="-70 70"/>
+                        <geom mesh="right_lower"/>
+                        <body name="right_foot">
+                            <joint name="right_foot" class="roll" pos="-0.048181 -0.037875 -0.164393" range="-70 70"/>
+                            <geom mesh="right_foot"/>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <position name="left_roll"   joint="left_roll"   inheritrange="1"/>
+        <position name="left_upper"  joint="left_upper"  inheritrange="1"/>
+        <position name="left_lower"  joint="left_lower"  inheritrange="1"/>
+        <position name="left_foot"   joint="left_foot"   inheritrange="1"/>
+        <position name="right_roll"  joint="right_roll"  inheritrange="1"/>
+        <position name="right_upper" joint="right_upper" inheritrange="1"/>
+        <position name="right_lower" joint="right_lower" inheritrange="1"/>
+        <position name="right_foot"  joint="right_foot"  inheritrange="1"/>
+    </actuator>
+
+    <contact>
+        <!-- All 45 pairs of the 10 parts, all commented out, so every collision
+             is ON (except the pairs MuJoCo always skips: a part and its direct
+             parent). Uncomment a line to turn that collision OFF. -->
+
+        <!-- Base (9) -->
+        <!-- <exclude body1="Base"        body2="electronics"/> -->
+        <!-- <exclude body1="Base"        body2="left_roll"/> -->
+        <exclude body1="Base"        body2="left_upper"/>
+        <!-- <exclude body1="Base"        body2="left_lower"/> -->
+        <!-- <exclude body1="Base"        body2="left_foot"/> -->
+        <!-- <exclude body1="Base"        body2="right_roll"/> -->
+        <exclude body1="Base"        body2="right_upper"/>
+        <!-- <exclude body1="Base"        body2="right_lower"/> -->
+        <!-- <exclude body1="Base"        body2="right_foot"/> -->
+
+        <!-- electronics (8) -->
+        <!-- <exclude body1="electronics" body2="left_roll"/> -->
+        <!-- <exclude body1="electronics" body2="left_upper"/> -->
+        <!-- <exclude body1="electronics" body2="left_lower"/> -->
+        <!-- <exclude body1="electronics" body2="left_foot"/> -->
+        <!-- <exclude body1="electronics" body2="right_roll"/> -->
+        <!-- <exclude body1="electronics" body2="right_upper"/> -->
+        <!-- <exclude body1="electronics" body2="right_lower"/> -->
+        <!-- <exclude body1="electronics" body2="right_foot"/> -->
+
+        <!-- within the left leg (6) -->
+        <!-- <exclude body1="left_roll"   body2="left_upper"/> -->
+        <!-- <exclude body1="left_roll"   body2="left_lower"/> -->
+        <!-- <exclude body1="left_roll"   body2="left_foot"/> -->
+        <!-- <exclude body1="left_upper"  body2="left_lower"/> -->
+        <!-- <exclude body1="left_upper"  body2="left_foot"/> -->
+        <!-- <exclude body1="left_lower"  body2="left_foot"/> -->
+
+        <!-- within the right leg (6) -->
+        <!-- <exclude body1="right_roll"  body2="right_upper"/> -->
+        <!-- <exclude body1="right_roll"  body2="right_lower"/> -->
+        <!-- <exclude body1="right_roll"  body2="right_foot"/> -->
+        <!-- <exclude body1="right_upper" body2="right_lower"/> -->
+        <!-- <exclude body1="right_upper" body2="right_foot"/> -->
+        <!-- <exclude body1="right_lower" body2="right_foot"/> -->
+
+        <!-- left leg against right leg (16) -->
+        <!-- <exclude body1="left_roll"   body2="right_roll"/> -->
+        <!-- <exclude body1="left_roll"   body2="right_upper"/> -->
+        <!-- <exclude body1="left_roll"   body2="right_lower"/> -->
+        <!-- <exclude body1="left_roll"   body2="right_foot"/> -->
+        <!-- <exclude body1="left_upper"  body2="right_roll"/> -->
+        <!-- <exclude body1="left_upper"  body2="right_upper"/> -->
+        <!-- <exclude body1="left_upper"  body2="right_lower"/> -->
+        <!-- <exclude body1="left_upper"  body2="right_foot"/> -->
+        <!-- <exclude body1="left_lower"  body2="right_roll"/> -->
+        <!-- <exclude body1="left_lower"  body2="right_upper"/> -->
+        <!-- <exclude body1="left_lower"  body2="right_lower"/> -->
+        <!-- <exclude body1="left_lower"  body2="right_foot"/> -->
+        <!-- <exclude body1="left_foot"   body2="right_roll"/> -->
+        <!-- <exclude body1="left_foot"   body2="right_upper"/> -->
+        <!-- <exclude body1="left_foot"   body2="right_lower"/> -->
+        <!-- <exclude body1="left_foot"   body2="right_foot"/> -->
+    </contact>
+</mujoco>

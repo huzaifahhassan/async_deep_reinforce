@@ -15,7 +15,7 @@ CLIP_SCALE = 3  # upscale factor; native ALE frame is 160x210
 INITIAL_ALPHA_LOW = 1e-4    # log_uniform low limit for learning rate
 INITIAL_ALPHA_HIGH = 1e-2   # log_uniform high limit for learning rate
 
-PARALLEL_SIZE = 12 # number of worker processes (each owns one GameState + one local model)
+PARALLEL_SIZE = 4 # number of worker processes (each owns one GameState + one local model)
 ROM = "pong.bin"     # Atari ROM, lives at the repo root (see game_state.py for path resolution)
 ACTION_SIZE = 3 # size of Pong's minimal action set -- must match what the ROM actually exposes
 

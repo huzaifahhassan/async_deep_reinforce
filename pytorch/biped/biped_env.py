@@ -65,9 +65,9 @@ class BipedEnv(MujocoEnv):
   def is_healthy(self):
     z = self.data.qpos[2]
     min_z, max_z = HEALTHY_Z_RANGE
-    healthy_z = min_z < z < max_z
-    tilt = tilt_from_quat(self.data.qpos[3:7])
-    healthy_tilt = tilt < TILT_LIMIT
+    healthy_z = min_z < z < max_z # healthy_z is True if z is within the healthy range
+    tilt = tilt_from_quat(self.data.qpos[3:7]) 
+    healthy_tilt = tilt < TILT_LIMIT # healthy_tilt is True if tilt is less than the tilt limit
     return healthy_z and healthy_tilt
 
   def reset_model(self):
@@ -82,17 +82,17 @@ class BipedEnv(MujocoEnv):
 
   def step(self, action):
     x_position_before = self.data.qpos[0]
-    self.do_simulation(action, self.frame_skip)
+    self.do_simulation(action, self.frame_skip) # this just runs the actions not return as of yet
     x_position_after = self.data.qpos[0]
     x_velocity = (x_position_after - x_position_before) / self.dt
 
     healthy = self.is_healthy
-    forward_reward = FORWARD_REWARD_WEIGHT * x_velocity
+    forward_reward = FORWARD_REWARD_WEIGHT * x_velocity 
     healthy_reward = HEALTHY_REWARD if healthy else 0.0
     ctrl_cost = CTRL_COST_WEIGHT * np.sum(np.square(action))
     reward = forward_reward + healthy_reward - ctrl_cost
 
-    terminated = not healthy
+    terminated = not healthy # if healthy then not terminated, if not healthy then terminated
     observation = self._get_obs()
     info = {
         "x_position": x_position_after,
