@@ -11,7 +11,8 @@ import gymnasium as gym
 import biped_env  # noqa: F401 -- registers ENV_ID as an import side effect
 from model import GaussianACNetwork, step_loss
 from constants import (GAMMA, LOCAL_T_MAX, ENTROPY_BETA, OBS_SIZE,
-                        ACTION_SIZE, HIDDEN_SIZE, ENV_ID)
+                        ACTION_SIZE, HIDDEN_SIZE, ENV_ID, VIEW_MODE,
+                        GRID_TILE_SIZE, GRID_RENDER_EVERY)
 
 LOG_INTERVAL = 100
 PERFORMANCE_LOG_INTERVAL = 1000
@@ -37,13 +38,24 @@ def ensure_shared_grads(local_model, global_model):
 
 
 def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
-           initial_lr, max_global_time_step, start_time):
+           initial_lr, max_global_time_step, start_time, wall=None):
   torch.manual_seed(113 * rank)
   np.random.seed(113 * rank)
 
-  # rank 0 renders live so training progress can be watched on screen; the
-  # other 7 workers stay headless
-  env = gym.make(ENV_ID, render_mode="human" if rank == 0 else None)
+  # How this worker is watched (see VIEW_MODE in constants.py). In "human"
+  # mode env.step() already draws each frame, so the loop never calls
+  # env.render() for it. In grid mode the worker renders a small off-screen
+  # frame from the robot's tracking camera into its slot of the shared
+  # `wall`, which cctv.viewer tiles into one window.
+  use_grid = VIEW_MODE == "grid" and wall is not None
+  if use_grid:
+    tile_h, tile_w = GRID_TILE_SIZE
+    env = gym.make(ENV_ID, render_mode="rgb_array", camera_name="track",
+                   height=tile_h, width=tile_w)
+  elif VIEW_MODE == "windows" or (VIEW_MODE == "worker0" and rank == 0):
+    env = gym.make(ENV_ID, render_mode="human")
+  else:
+    env = gym.make(ENV_ID)
   obs, _ = env.reset(seed=113 * rank)
   action_low = torch.from_numpy(env.action_space.low).float()
   action_high = torch.from_numpy(env.action_space.high).float()
@@ -95,8 +107,8 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
         print(" V={}".format(v.item()))
 
       obs, reward, terminated, truncated, info = env.step(clipped_action)
-      if rank == 0:
-        env.render()
+      if use_grid and local_t % GRID_RENDER_EVERY == 0:
+        wall.write(rank, env.render())
       terminal = terminated or truncated
       episode_reward += reward
 
@@ -117,6 +129,8 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
         # (truncated) does not, the robot was still standing
         fell = terminated
         print("worker {} episode_reward={:.2f}".format(rank, episode_reward))
+        if use_grid:
+          wall.set_reward(rank, episode_reward)
         episode_reward = 0.0
         obs, _ = env.reset()
         break

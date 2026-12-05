@@ -13,7 +13,7 @@ HIDDEN_SIZE = 200 # two FC layers of this width, per the paper's continuous-cont
 
 # Episode / reward parameters (Gymnasium MujocoEnv-style)
 FRAME_SKIP = 4            # 125 Hz control rate at timestep=0.002
-HEALTHY_HEIGHT_RANGE = (0.1, 0.25)   # Base height above the floor, m (about 0.197 at reset)
+HEALTHY_HEIGHT_RANGE = (0.14, 0.25)   # Base height above the floor, m (about 0.197 at reset)
 TILT_LIMIT = 0.8727             # 50 degrees in radians; single order-independent tilt check
 CTRL_COST_WEIGHT = 1e-3         # Walker2d-v5 default
 RESET_NOISE_SCALE = 5e-3        # Walker2d-v5 default; uniform noise on every qpos/qvel at reset
@@ -27,6 +27,16 @@ RMSP_EPSILON = 0.1 # epsilon parameter for RMSProp
 CHECKPOINT_DIR = 'checkpoints_biped8'
 LOG_DIR = 'tmp/a3c_log_biped8'
 SAVE_INTERVAL_SEC = 300 # how often train.py checkpoints while training keeps running
+# How to watch training:
+#   "grid"    - one window tiling every worker's camera, like CCTV (cctv.py)
+#   "windows" - a separate interactive MuJoCo viewer per worker (slowest)
+#   "worker0" - one interactive MuJoCo viewer for worker 0 only
+#   "none"    - headless, fastest
+VIEW_MODE = "grid"
+GRID_TILE_SIZE = (480, 640)  # (height, width) in pixels of each worker's tile
+GRID_COLS = 4                # tiles per row: 8 workers -> 2 rows of 4
+GRID_RENDER_EVERY = 2        # a worker renders a tile every N env steps
+GRID_FPS = 25                # how often the grid window refreshes
 INITIAL_ALPHA_LOW = 1e-4    # log_uniform low limit for learning rate
 INITIAL_ALPHA_HIGH = 1e-2   # log_uniform high limit for learning rate
 INITIAL_ALPHA_LOG_RATE = 0.4226 # log_uniform interpolate rate for learning rate (around 7 * 10^-4)

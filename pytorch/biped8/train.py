@@ -20,7 +20,9 @@ from constants import (OBS_SIZE, ACTION_SIZE, HIDDEN_SIZE, PARALLEL_SIZE,
                         INITIAL_ALPHA_LOW, INITIAL_ALPHA_HIGH,
                         INITIAL_ALPHA_LOG_RATE, MAX_TIME_STEP, CHECKPOINT_DIR,
                         RMSP_EPSILON, RMSP_ALPHA, GRAD_NORM_CLIP,
-                        SAVE_INTERVAL_SEC)
+                        SAVE_INTERVAL_SEC, VIEW_MODE, GRID_TILE_SIZE,
+                        GRID_COLS, GRID_FPS)
+import cctv
 
 
 def log_uniform(lo, hi, rate):
@@ -82,12 +84,21 @@ def main():
 
   start_time = time.time() - wall_t
 
+  wall = None
+  if VIEW_MODE == "grid":
+    tile_h, tile_w = GRID_TILE_SIZE
+    wall = cctv.FrameWall(PARALLEL_SIZE, tile_h, tile_w)
+    # not added to `processes`: closing the grid window must not count as
+    # training having finished
+    mp.Process(target=cctv.viewer, daemon=True,
+               args=(wall, counter, stop_flag, GRID_COLS, GRID_FPS)).start()
+
   processes = []
   for rank in range(PARALLEL_SIZE):
     p = mp.Process(target=worker, args=(rank, global_model, optimizer,
                                         counter, counter_lock, stop_flag,
                                         initial_learning_rate, MAX_TIME_STEP,
-                                        start_time))
+                                        start_time, wall))
     p.start()
     processes.append(p)
 

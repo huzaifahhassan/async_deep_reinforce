@@ -142,8 +142,8 @@ def test_default_pose_height_above_floor_is_about_0_197():
 
 
 def test_height_limits_are_measured_from_the_floor():
-  assert _terminates_at_height(0.099)
-  assert not _terminates_at_height(0.101)
+  assert _terminates_at_height(0.139)
+  assert not _terminates_at_height(0.141)
   assert not _terminates_at_height(0.249)
   assert _terminates_at_height(0.251)
 

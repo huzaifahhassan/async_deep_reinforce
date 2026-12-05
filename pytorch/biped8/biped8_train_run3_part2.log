@@ -1,0 +1,1105 @@
+checkpoint loaded: checkpoints_biped8\checkpoint-21651792.pt
+>>> global step set: 21651792
+Press Ctrl+C to stop
+mean=[   2.2786515 -190.8294       3.6514235 -103.48611   -695.3052
+  464.02228   -171.07535   -113.71533  ] std=[3.4955857 4.0212355 3.284071  4.251929  2.3305748 5.516191  2.66346
+ 4.116757 ]
+ V=86.65481567382812
+worker 5 episode_reward=36.44
+worker 2 episode_reward=34.02
+worker 5 episode_reward=33.82
+worker 0 episode_reward=157.92
+worker 6 episode_reward=152.04
+worker 4 episode_reward=150.18
+worker 3 episode_reward=131.58
+mean=[  32.03748  -123.192184   55.139008  -91.434845 -496.2199    266.48605
+  -83.82179  -102.441956] std=[3.4850938 4.0206013 3.2658877 4.2506595 2.335579  5.5404572 2.668071
+ 4.123684 ]
+ V=91.45127868652344
+worker 7 episode_reward=151.25
+worker 0 loss=4993.6670 (avg/step=249.6833) at local_t=101
+worker 4 episode_reward=43.40
+worker 1 episode_reward=163.01
+worker 5 episode_reward=106.33
+worker 0 episode_reward=161.00
+worker 4 episode_reward=133.35
+worker 3 episode_reward=160.35
+worker 6 episode_reward=144.92
+worker 2 episode_reward=290.41
+worker 4 episode_reward=140.20
+worker 7 episode_reward=145.14
+worker 4 episode_reward=133.62
+mean=[  87.72615  -253.61569   218.61687  -264.6124     65.407585  -12.389562
+  434.52313  -495.79486 ] std=[3.4813395 4.0141144 3.2683754 4.2561107 2.3321114 5.558352  2.6643674
+ 4.1278987]
+ V=56.36992645263672
+worker 0 loss=-654.9255 (avg/step=-32.7463) at local_t=202
+worker 1 episode_reward=159.03
+worker 5 episode_reward=154.97
+worker 0 episode_reward=128.22
+worker 4 episode_reward=182.01
+worker 6 episode_reward=142.61
+worker 1 episode_reward=137.30
+worker 2 episode_reward=119.77
+worker 3 episode_reward=133.14
+worker 7 episode_reward=155.58
+mean=[  -7.4006987  -84.89617     79.1915    -106.123856    46.698673
+  -43.096275   151.38597   -200.87648  ] std=[3.47979   3.9989212 3.2876077 4.258517  2.3294232 5.5663114 2.667445
+ 4.1252837]
+ V=55.00439453125
+worker 0 loss=2210.2463 (avg/step=110.5123) at local_t=315
+worker 5 episode_reward=149.09
+worker 0 episode_reward=162.94
+worker 3 episode_reward=139.15
+worker 6 episode_reward=151.10
+worker 4 episode_reward=170.73
+worker 5 episode_reward=151.55
+worker 1 episode_reward=183.59
+mean=[ -5.155196  -37.148098   11.108151  -17.220074  -32.10681    18.030996
+  -3.9196138 -36.4645   ] std=[3.476568  3.998812  3.2888424 4.259605  2.319149  5.569659  2.6681228
+ 4.1335607]
+ V=26.167512893676758
+worker 0 episode_reward=133.80
+worker 7 episode_reward=183.16
+worker 0 loss=1308.2535 (avg/step=65.4127) at local_t=431
+worker 2 episode_reward=176.69
+worker 6 episode_reward=136.59
+worker 5 episode_reward=154.76
+worker 1 episode_reward=154.10
+worker 4 episode_reward=109.68
+worker 3 episode_reward=221.66
+mean=[  31.403101 -115.04693    52.70908   -93.204704 -274.00928   158.03621
+   14.161148 -140.44131 ] std=[3.4656122 3.9918163 3.2946203 4.26549   2.3222818 5.566875  2.666062
+ 4.1531377]
+ V=36.554344177246094
+worker 7 episode_reward=117.03
+worker 2 episode_reward=140.00
+worker 0 loss=-3456.2446 (avg/step=-172.8122) at local_t=531
+worker 6 episode_reward=102.29
+worker 0 episode_reward=179.13
+worker 5 episode_reward=169.16
+worker 4 episode_reward=114.65
+worker 3 episode_reward=153.89
+worker 1 episode_reward=122.67
+mean=[  11.053673 -113.21172   106.09171  -143.99022    68.78518   -55.097652
+  212.99825  -264.30173 ] std=[3.4694824 3.99141   3.2962863 4.269169  2.3241599 5.5631957 2.6615405
+ 4.147397 ]
+ V=55.27869415283203
+worker 2 episode_reward=159.16
+worker 7 episode_reward=153.64
+worker 6 episode_reward=145.86
+worker 0 loss=-1341.1682 (avg/step=-67.0584) at local_t=632
+worker 5 episode_reward=136.24
+worker 1 episode_reward=167.58
+worker 3 episode_reward=130.66
+worker 4 episode_reward=119.60
+worker 0 episode_reward=170.99
+worker 2 episode_reward=146.03
+mean=[  32.14691  -116.260086   53.720314  -87.14228  -439.44867   240.81989
+  -60.345814 -100.71716 ] std=[3.4656084 3.9943044 3.2887378 4.2737036 2.3240497 5.550079  2.6641333
+ 4.1445436]
+ V=93.80281829833984
+worker 6 episode_reward=142.72
+worker 7 episode_reward=143.37
+worker 5 episode_reward=166.28
+worker 0 loss=1022.5449 (avg/step=51.1272) at local_t=744
+worker 1 episode_reward=158.23
+worker 4 episode_reward=156.05
+worker 3 episode_reward=155.61
+worker 0 episode_reward=136.85
+worker 2 episode_reward=139.46
+worker 7 episode_reward=141.35
+worker 6 episode_reward=138.47
+mean=[ 102.36114  -272.649     225.887    -272.6056     51.8886     27.155382
+  441.90677  -491.91516 ] std=[3.4674337 3.999443  3.2908704 4.2803926 2.3279426 5.5289598 2.662964
+ 4.1545234]
+ V=75.67475891113281
+worker 1 episode_reward=129.40
+worker 5 episode_reward=129.24
+worker 4 episode_reward=149.92
+worker 0 loss=2473.1289 (avg/step=123.6564) at local_t=848
+worker 0 episode_reward=160.12
+worker 3 episode_reward=143.44
+worker 2 episode_reward=151.35
+worker 6 episode_reward=166.48
+worker 7 episode_reward=148.15
+mean=[ -18.985022  -67.37332    56.041733  -80.653595   39.029335  -36.163734
+  102.24213  -154.93541 ] std=[3.464544  3.9943955 3.2797554 4.2660127 2.324251  5.532092  2.6588562
+ 4.1507077]
+ V=53.41877365112305
+worker 5 episode_reward=136.19
+worker 4 episode_reward=158.94
+worker 3 episode_reward=154.26
+worker 1 episode_reward=133.70
+worker 0 loss=10029.8711 (avg/step=501.4936) at local_t=951
+worker 6 episode_reward=143.00
+worker 7 episode_reward=155.43
+worker 2 episode_reward=184.20
+worker 0 episode_reward=231.31
+mean=[  -77.456985   -195.10423    -119.16203     -60.628372  -1390.1188
+   834.73444    -593.41675       2.7927136] std=[3.4534454 3.9865227 3.2964466 4.240317  2.3270297 5.5167303 2.6601417
+ 4.1474833]
+ V=110.93500518798828
+worker 5 episode_reward=134.24
+### Performance : 21659830 STEPS in 14996 sec. 1444 STEPS/sec. 5.20M STEPS/hour
+worker 3 episode_reward=98.43
+worker 1 episode_reward=134.78
+worker 5 episode_reward=56.14
+worker 0 loss=742.6449 (avg/step=37.1322) at local_t=1056
+worker 4 episode_reward=182.36
+worker 7 episode_reward=143.65
+worker 6 episode_reward=148.74
+worker 0 episode_reward=160.17
+worker 2 episode_reward=123.98
+mean=[  91.74526  -225.37346   193.5434   -222.83136   -30.616388   57.140167
+  345.52945  -390.93747 ] std=[3.445643  3.9950855 3.295948  4.249021  2.326783  5.515418  2.6592808
+ 4.15309  ]
+ V=84.71703338623047
+worker 3 episode_reward=169.45
+worker 1 episode_reward=148.72
+worker 5 episode_reward=147.42
+worker 3 episode_reward=38.53
+worker 4 episode_reward=151.52
+worker 6 episode_reward=126.56
+worker 0 episode_reward=133.86
+worker 7 episode_reward=108.59
+worker 2 episode_reward=161.79
+worker 0 loss=1260.1862 (avg/step=63.0093) at local_t=1174
+worker 5 episode_reward=72.15
+mean=[  24.359564 -133.7967    121.13076  -165.03348    72.66966   -51.37472
+  249.04163  -301.68488 ] std=[3.4569192 3.9885628 3.2945426 4.252153  2.3292136 5.528525  2.6629589
+ 4.1610837]
+ V=43.39127731323242
+worker 5 episode_reward=32.64
+worker 3 episode_reward=141.86
+worker 4 episode_reward=132.59
+worker 7 episode_reward=137.48
+worker 2 episode_reward=157.97
+worker 0 loss=-1900.2574 (avg/step=-95.0129) at local_t=1274
+worker 1 episode_reward=195.19
+worker 0 episode_reward=114.32
+worker 5 episode_reward=102.49
+worker 3 episode_reward=137.04
+worker 6 episode_reward=184.44
+mean=[  89.37351  -205.17628   175.1893   -202.80182   -55.53409    54.200397
+  302.22702  -347.31845 ] std=[3.4574587 3.9858673 3.2890542 4.2591786 2.340083  5.5523653 2.6569273
+ 4.153062 ]
+ V=80.32256317138672
+worker 1 episode_reward=162.71
+worker 4 episode_reward=164.07
+worker 3 episode_reward=134.88
+worker 5 episode_reward=137.47
+worker 0 episode_reward=142.28
+worker 0 loss=-6303.3774 (avg/step=-370.7869) at local_t=1377
+worker 7 episode_reward=190.20
+worker 6 episode_reward=157.40
+mean=[  91.037605 -225.76962   191.21132  -221.91486   -48.037544   66.16376
+  335.00928  -387.6075  ] std=[3.4562957 3.9866998 3.2832916 4.2495437 2.3388915 5.559565  2.6614852
+ 4.1550393]
+ V=78.66429138183594
+worker 2 episode_reward=231.86
+worker 1 episode_reward=143.55
+worker 5 episode_reward=134.10
+worker 4 episode_reward=99.36
+worker 0 episode_reward=162.03
+worker 6 episode_reward=138.04
+worker 3 episode_reward=107.80
+worker 0 loss=229.3818 (avg/step=11.4691) at local_t=1478
+mean=[  44.728493 -174.2106    155.9251   -198.00044    59.394836  -35.42165
+  306.4235   -369.03174 ] std=[3.4561515 3.9856246 3.285474  4.24669   2.347173  5.5689054 2.6640108
+ 4.1582184]
+ V=50.53146743774414
+worker 7 episode_reward=153.60
+worker 2 episode_reward=151.89
+worker 5 episode_reward=126.72
+worker 3 episode_reward=128.79
+worker 4 episode_reward=137.47
+worker 0 loss=1414.5240 (avg/step=70.7262) at local_t=1578
+worker 0 episode_reward=184.15
+worker 2 episode_reward=152.24
+worker 7 episode_reward=123.45
+worker 1 episode_reward=180.11
+mean=[   19.34786   -190.93451    -77.2923     -52.492958 -1045.8896
+   582.97754   -449.25253     30.104836] std=[3.4457102 3.9857256 3.2889755 4.250399  2.344091  5.555888  2.662944
+ 4.1515102]
+ V=93.11697387695312
+worker 6 episode_reward=151.15
+worker 3 episode_reward=137.42
+worker 4 episode_reward=163.67
+worker 0 episode_reward=155.56
+worker 7 episode_reward=157.71
+worker 1 episode_reward=150.90
+worker 2 episode_reward=151.25
+worker 0 loss=-4042.0271 (avg/step=-202.1014) at local_t=1687
+worker 5 episode_reward=157.77
+worker 6 episode_reward=126.90
+mean=[  96.96883  -268.39572   223.38489  -271.6483     46.898407   24.96298
+  427.09454  -486.23767 ] std=[3.4550595 3.9895153 3.2986624 4.252243  2.341234  5.5545244 2.657283
+ 4.153417 ]
+ V=79.19829559326172
+worker 3 episode_reward=147.40
+worker 0 episode_reward=161.38
+worker 4 episode_reward=177.41
+worker 7 episode_reward=155.25
+worker 1 episode_reward=156.53
+worker 6 episode_reward=138.97
+worker 2 episode_reward=130.97
+worker 5 episode_reward=155.56
+worker 1 episode_reward=37.11
+worker 0 loss=9865.4688 (avg/step=493.2734) at local_t=1791
+mean=[-10.8559065 -47.095158   35.618797  -47.453636   21.050425  -19.904745
+  60.24278   -95.014145 ] std=[3.4608643 3.976923  3.3037565 4.2708597 2.342547  5.571174  2.6607473
+ 4.1416545]
+ V=36.146480560302734
+worker 3 episode_reward=149.50
+worker 0 episode_reward=131.44
+worker 7 episode_reward=147.63
+worker 3 episode_reward=46.84
+worker 4 episode_reward=137.28
+worker 5 episode_reward=150.10
+worker 6 episode_reward=146.54
+worker 2 episode_reward=151.23
+worker 1 episode_reward=153.55
+worker 0 loss=1474.2723 (avg/step=73.7136) at local_t=1896
+worker 0 episode_reward=159.05
+worker 3 episode_reward=139.38
+mean=[   3.4648209 -191.14519      9.987096   -97.91682   -667.1324
+  450.0543    -154.99614   -110.31857  ] std=[3.466084  3.9784915 3.295976  4.2646465 2.3425915 5.5767756 2.6512125
+ 4.1507125]
+ V=97.61959838867188
+worker 7 episode_reward=153.63
+worker 4 episode_reward=149.69
+worker 6 episode_reward=137.29
+worker 1 episode_reward=160.92
+worker 5 episode_reward=158.73
+worker 0 episode_reward=155.77
+worker 4 episode_reward=150.72
+worker 2 episode_reward=234.61
+worker 5 episode_reward=49.54
+worker 7 episode_reward=146.52
+mean=[  39.07777  -136.14825    85.04669  -112.39681  -360.0046    195.3883
+   18.724535 -160.31161 ] std=[3.4591713 3.9769967 3.2988946 4.2611256 2.337048  5.580336  2.6457348
+ 4.1489177]
+ V=97.33438110351562
+worker 0 loss=-91.8493 (avg/step=-4.5925) at local_t=2002
+### Performance : 21667726 STEPS in 15032 sec. 1441 STEPS/sec. 5.19M STEPS/hour
+worker 5 episode_reward=36.49
+worker 6 episode_reward=145.55
+worker 2 episode_reward=45.65
+worker 3 episode_reward=173.22
+worker 1 episode_reward=156.61
+worker 0 episode_reward=155.16
+worker 7 episode_reward=151.11
+worker 5 episode_reward=149.61
+worker 2 episode_reward=164.44
+worker 3 episode_reward=132.44
+mean=[  64.45735  -233.57336   208.54018  -256.72656    72.98972   -20.638096
+  396.06055  -470.11282 ] std=[3.461206  3.9856136 3.300689  4.2659802 2.344979  5.5941553 2.636807
+ 4.1505914]
+ V=70.07538604736328
+worker 0 loss=2117.8499 (avg/step=105.8925) at local_t=2102
+worker 7 episode_reward=36.65
+worker 5 episode_reward=43.01
+worker 1 episode_reward=168.03
+worker 0 episode_reward=140.67
+worker 4 episode_reward=227.82
+worker 6 episode_reward=212.61
+worker 3 episode_reward=155.75
+worker 2 episode_reward=151.87
+worker 5 episode_reward=148.12
+worker 7 episode_reward=149.10
+mean=[   1.171902  -104.806915    -6.3070297  -46.073353  -458.52957
+  292.3889    -154.71112    -29.960287 ] std=[3.4574306 3.9827838 3.3120039 4.278332  2.3452294 5.5875287 2.635027
+ 4.1532574]
+ V=28.85542869567871
+worker 4 episode_reward=148.65
+worker 0 loss=372.1923 (avg/step=18.6096) at local_t=2213
+worker 0 episode_reward=152.87
+worker 5 episode_reward=43.70
+worker 6 episode_reward=154.15
+worker 2 episode_reward=150.47
+worker 3 episode_reward=158.20
+worker 1 episode_reward=252.63
+worker 2 episode_reward=42.90
+worker 4 episode_reward=138.14
+worker 5 episode_reward=150.60
+mean=[  51.382504 -147.24403   113.00998  -134.65611   -58.849236   52.73115
+  164.62183  -223.62523 ] std=[3.4477775 3.9836361 3.3117957 4.28163   2.3416483 5.5991807 2.6331995
+ 4.1522274]
+ V=38.54750061035156
+worker 1 episode_reward=39.46
+worker 6 episode_reward=159.92
+worker 7 episode_reward=158.66
+worker 0 loss=5276.9907 (avg/step=263.8495) at local_t=2315
+worker 3 episode_reward=151.68
+worker 2 episode_reward=142.14
+worker 0 episode_reward=217.40
+worker 4 episode_reward=143.79
+worker 5 episode_reward=155.65
+worker 6 episode_reward=148.76
+worker 1 episode_reward=151.59
+worker 7 episode_reward=144.96
+worker 5 episode_reward=39.03
+mean=[  19.46123  -137.57658   127.58822  -170.78996    84.42199   -58.666008
+  249.57219  -301.11273 ] std=[3.453569  3.9833753 3.323546  4.270537  2.3383865 5.584703  2.6269646
+ 4.136003 ]
+ V=45.069602966308594
+worker 3 episode_reward=155.93
+worker 2 episode_reward=143.02
+worker 0 episode_reward=153.60
+worker 0 loss=643.2875 (avg/step=33.8572) at local_t=2433
+worker 4 episode_reward=149.15
+worker 3 episode_reward=36.97
+worker 7 episode_reward=150.61
+worker 6 episode_reward=151.64
+worker 5 episode_reward=145.93
+mean=[  27.785013 -140.21785    15.997673  -62.55276  -442.67722   264.2927
+ -136.64247   -77.54434 ] std=[3.4630158 4.0051613 3.3320518 4.2686176 2.3297925 5.573577  2.6288404
+ 4.1419697]
+ V=31.370222091674805
+worker 2 episode_reward=147.43
+worker 1 episode_reward=235.48
+worker 4 episode_reward=150.91
+worker 3 episode_reward=154.63
+worker 0 loss=22437.1875 (avg/step=1121.8594) at local_t=2533
+worker 6 episode_reward=146.69
+worker 2 episode_reward=146.85
+worker 1 episode_reward=107.23
+worker 3 episode_reward=135.83
+worker 7 episode_reward=228.75
+worker 4 episode_reward=141.44
+mean=[  14.648099  -65.66777    17.897541  -41.567352 -185.36104   100.49974
+  -43.989788  -53.705963] std=[3.4661753 4.00128   3.3308544 4.2860107 2.3303823 5.5571117 2.6263468
+ 4.1344037]
+ V=11.934783935546875
+worker 5 episode_reward=190.20
+worker 0 loss=1754.5236 (avg/step=87.7262) at local_t=2633
+worker 6 episode_reward=147.97
+worker 2 episode_reward=148.28
+worker 1 episode_reward=151.74
+worker 0 episode_reward=249.22
+worker 7 episode_reward=145.38
+worker 4 episode_reward=147.83
+worker 5 episode_reward=126.28
+mean=[  38.51191 -170.9593   160.50203 -194.39552   70.12116  -42.9387
+  296.77002 -357.21133] std=[3.4810493 3.9986045 3.3264935 4.2934103 2.332005  5.56605   2.6216297
+ 4.136502 ]
+ V=59.515262603759766
+worker 6 episode_reward=152.47
+worker 2 episode_reward=98.21
+worker 3 episode_reward=152.67
+worker 7 episode_reward=141.58
+worker 4 episode_reward=102.46
+worker 0 loss=3863.9678 (avg/step=193.1984) at local_t=2739
+worker 1 episode_reward=168.52
+worker 0 episode_reward=158.17
+worker 7 episode_reward=94.90
+mean=[  14.780476 -128.92667   121.720726 -159.47371    78.2347    -57.35039
+  236.41042  -286.70645 ] std=[3.4702158 4.0045323 3.335951  4.2853885 2.3263264 5.580127  2.6244042
+ 4.1250944]
+ V=47.47158432006836
+worker 3 episode_reward=144.92
+worker 2 episode_reward=127.65
+worker 5 episode_reward=142.50
+worker 6 episode_reward=101.41
+worker 0 loss=4046.7407 (avg/step=202.3370) at local_t=2839
+worker 1 episode_reward=141.73
+worker 0 episode_reward=148.35
+worker 5 episode_reward=145.95
+worker 7 episode_reward=124.89
+worker 2 episode_reward=129.77
+mean=[  21.326967  -77.2062    -68.371704   14.670332 -448.18527   265.91562
+ -256.1427     30.561335] std=[3.474313  4.0025563 3.3455684 4.283114  2.337546  5.563691  2.6327865
+ 4.144633 ]
+ V=28.76915740966797
+worker 3 episode_reward=137.15
+worker 1 episode_reward=147.39
+worker 7 episode_reward=34.30
+worker 0 loss=-1354.3103 (avg/step=-67.7155) at local_t=2942
+worker 4 episode_reward=309.05
+worker 0 episode_reward=146.31
+worker 6 episode_reward=156.61
+worker 2 episode_reward=141.63
+worker 5 episode_reward=133.62
+worker 3 episode_reward=135.29
+worker 1 episode_reward=148.74
+mean=[  79.08866  -251.02371   213.93074  -250.05614    51.05677    18.834053
+  404.90424  -445.48242 ] std=[3.4621766 3.9987156 3.354404  4.303421  2.3289235 5.5637336 2.6290252
+ 4.149937 ]
+ V=63.072975158691406
+### Performance : 21675807 STEPS in 15064 sec. 1439 STEPS/sec. 5.18M STEPS/hour
+worker 6 episode_reward=123.23
+worker 4 episode_reward=141.48
+worker 0 loss=926.7742 (avg/step=46.3387) at local_t=3051
+worker 0 episode_reward=137.53
+worker 7 episode_reward=88.01
+worker 1 episode_reward=145.95
+worker 5 episode_reward=149.00
+mean=[  13.338207 -125.573456  116.55209  -156.0797     77.55323   -55.017044
+  228.50941  -274.11053 ] std=[3.4713748 4.000929  3.3503394 4.2927737 2.3263946 5.5615225 2.6199012
+ 4.1632814]
+ V=47.63749694824219
+worker 2 episode_reward=223.00
+worker 3 episode_reward=136.79
+worker 0 episode_reward=142.68
+worker 6 episode_reward=145.62
+worker 7 episode_reward=145.38
+worker 4 episode_reward=164.10
+worker 1 episode_reward=154.09
+worker 0 loss=1550.0592 (avg/step=77.5030) at local_t=3170
+worker 3 episode_reward=123.88
+mean=[   9.497976   -81.199615   -61.947918    -1.8875395 -524.5591
+  286.56116   -282.60352     53.68216  ] std=[3.473767  4.0029087 3.3501947 4.2895613 2.3276412 5.561119  2.622479
+ 4.157817 ]
+ V=25.44520378112793
+worker 6 episode_reward=77.76
+worker 5 episode_reward=158.60
+worker 7 episode_reward=86.45
+worker 2 episode_reward=210.09
+worker 0 episode_reward=209.49
+worker 0 loss=1375.6168 (avg/step=68.7808) at local_t=3279
+worker 4 episode_reward=160.00
+worker 6 episode_reward=137.43
+worker 5 episode_reward=127.03
+mean=[  17.516893 -136.81169   122.47816  -166.9108     79.24072   -51.810837
+  248.90846  -296.59964 ] std=[3.4875968 4.004428  3.3495634 4.31375   2.3273787 5.5831695 2.6220691
+ 4.1637306]
+ V=50.29275131225586
+worker 7 episode_reward=106.47
+worker 1 episode_reward=180.68
+worker 3 episode_reward=119.76
+worker 0 episode_reward=115.15
+worker 1 episode_reward=129.75
+worker 7 episode_reward=144.23
+worker 2 episode_reward=228.15
+worker 5 episode_reward=143.59
+worker 0 loss=-1739.6923 (avg/step=-86.9846) at local_t=3393
+worker 4 episode_reward=155.45
+mean=[ -14.433902  -63.569374   51.701862  -74.14474    29.065176  -25.733814
+   97.587845 -138.79253 ] std=[3.4896007 4.005182  3.3461666 4.3037763 2.3189244 5.5742645 2.6120086
+ 4.173605 ]
+ V=49.06315994262695
+worker 6 episode_reward=200.39
+worker 3 episode_reward=138.78
+worker 0 episode_reward=150.54
+worker 1 episode_reward=130.78
+worker 7 episode_reward=148.70
+worker 5 episode_reward=140.88
+worker 2 episode_reward=160.77
+mean=[  19.339127  -75.33252   -67.57608    16.86998  -421.38403   239.14253
+ -247.92426    34.915092] std=[3.4934566 4.0214477 3.3381832 4.283873  2.3211138 5.561799  2.6065614
+ 4.1699095]
+ V=27.065006256103516
+worker 0 loss=-446.0602 (avg/step=-22.3030) at local_t=3503
+worker 6 episode_reward=127.30
+worker 3 episode_reward=147.29
+worker 4 episode_reward=189.58
+worker 1 episode_reward=133.47
+worker 0 episode_reward=152.43
+worker 7 episode_reward=141.76
+worker 5 episode_reward=137.72
+worker 2 episode_reward=138.37
+worker 6 episode_reward=126.72
+worker 3 episode_reward=146.32
+worker 5 episode_reward=40.79
+mean=[  34.210194 -158.3077    136.88484  -189.86487    77.252106  -52.676796
+  289.0874   -330.9874  ] std=[3.5053186 4.007343  3.3272934 4.2556796 2.323809  5.5485177 2.6104252
+ 4.173668 ]
+ V=43.458984375
+worker 0 loss=-1495.7858 (avg/step=-74.7893) at local_t=3616
+worker 4 episode_reward=132.38
+worker 1 episode_reward=95.89
+worker 2 episode_reward=148.24
+worker 0 episode_reward=115.98
+worker 5 episode_reward=148.76
+worker 3 episode_reward=122.80
+worker 6 episode_reward=124.10
+worker 7 episode_reward=172.03
+mean=[  29.60532 -146.19328  125.04691 -177.70648   78.53204  -49.82992
+  265.14294 -306.0909 ] std=[3.512347  4.0101933 3.3310544 4.2539763 2.3187222 5.545802  2.623774
+ 4.175301 ]
+ V=46.870033264160156
+worker 0 loss=5065.0913 (avg/step=253.2546) at local_t=3719
+worker 2 episode_reward=105.76
+worker 4 episode_reward=137.16
+worker 0 episode_reward=141.04
+worker 5 episode_reward=127.75
+worker 3 episode_reward=127.52
+worker 6 episode_reward=139.24
+worker 1 episode_reward=173.10
+worker 7 episode_reward=124.43
+worker 3 episode_reward=29.81
+worker 2 episode_reward=144.71
+mean=[  39.1845   -105.34457   -75.73955     8.270651 -522.56494   262.48773
+ -289.5129     18.30212 ] std=[3.4969778 4.028713  3.3368492 4.2441034 2.314033  5.5556417 2.6215734
+ 4.1784143]
+ V=15.483650207519531
+worker 0 episode_reward=110.37
+worker 5 episode_reward=115.65
+worker 0 loss=253.4438 (avg/step=12.6722) at local_t=3830
+worker 4 episode_reward=141.09
+worker 1 episode_reward=154.32
+worker 7 episode_reward=118.40
+worker 0 episode_reward=134.71
+worker 3 episode_reward=162.43
+mean=[  20.29146   -103.53794     -2.1825418  -56.43837   -590.30945
+  321.42026   -192.14877    -16.746754 ] std=[3.4960976 4.029683  3.3349967 4.238539  2.317898  5.5481553 2.6221852
+ 4.168871 ]
+ V=79.11469268798828
+worker 5 episode_reward=140.66
+worker 6 episode_reward=228.95
+worker 2 episode_reward=216.57
+worker 4 episode_reward=145.44
+worker 0 loss=-1564.8137 (avg/step=-78.2407) at local_t=3947
+checkpoint loaded: checkpoints_biped8\checkpoint-21651792.pt
+>>> global step set: 21651792
+Press Ctrl+C to stop
+mean=[   2.2786515 -190.8294       3.6514235 -103.48611   -695.3052
+  464.02228   -171.07535   -113.71533  ] std=[3.4955857 4.0212355 3.284071  4.251929  2.3305748 5.516191  2.66346
+ 4.116757 ]
+ V=86.65481567382812
+worker 2 episode_reward=34.02
+worker 0 episode_reward=157.92
+worker 5 episode_reward=33.86
+mean=[  30.421326 -124.222275   52.108345  -90.17942  -513.92334   276.31943
+  -95.62554   -98.19121 ] std=[3.4922304 4.0201426 3.2822413 4.2518716 2.328393  5.5163465 2.6666844
+ 4.112546 ]
+ V=92.58173370361328
+worker 0 loss=4407.8901 (avg/step=220.3945) at local_t=101
+worker 6 episode_reward=47.22
+worker 3 episode_reward=130.23
+worker 5 episode_reward=36.25
+worker 4 episode_reward=139.78
+worker 7 episode_reward=157.88
+worker 1 episode_reward=197.09
+worker 0 episode_reward=164.65
+worker 2 episode_reward=258.92
+worker 3 episode_reward=151.23
+worker 6 episode_reward=155.86
+mean=[  95.56622   -271.58096    236.72755   -284.0437      64.47278
+   -3.0538273  456.37933   -525.7983   ] std=[3.4905431 4.0161476 3.279187  4.2538266 2.3290675 5.526259  2.6624599
+ 4.1218987]
+ V=72.38884735107422
+worker 0 loss=477.5505 (avg/step=23.8775) at local_t=203
+worker 2 episode_reward=42.25
+worker 4 episode_reward=148.95
+worker 3 episode_reward=44.95
+worker 4 episode_reward=32.35
+worker 5 episode_reward=156.28
+worker 1 episode_reward=156.30
+worker 7 episode_reward=153.25
+worker 0 episode_reward=138.10
+worker 6 episode_reward=135.92
+worker 5 episode_reward=43.11
+mean=[  40.179653 -153.26865   138.56697  -159.97783    32.568703  -17.341915
+  265.8397   -316.9878  ] std=[3.4839375 4.024878  3.2858775 4.2746086 2.328023  5.545524  2.6640818
+ 4.129117 ]
+ V=55.02226257324219
+worker 3 episode_reward=157.27
+worker 0 loss=899.6016 (avg/step=44.9801) at local_t=316
+worker 4 episode_reward=144.27
+worker 7 episode_reward=142.66
+worker 1 episode_reward=127.02
+worker 6 episode_reward=148.63
+worker 5 episode_reward=151.71
+worker 2 episode_reward=117.29
+worker 0 episode_reward=156.81
+worker 4 episode_reward=52.64
+worker 3 episode_reward=158.56
+mean=[  84.89608  -239.86815   214.85931  -254.68445    64.9861    -16.749851
+  412.8769   -479.70026 ] std=[3.4781175 4.0216165 3.292645  4.276582  2.3241732 5.553218  2.6700552
+ 4.1315303]
+ V=64.17511749267578
+worker 5 episode_reward=137.28
+worker 0 loss=-1099.6531 (avg/step=-54.9827) at local_t=419
+worker 6 episode_reward=157.31
+worker 1 episode_reward=146.11
+worker 7 episode_reward=160.29
+worker 0 episode_reward=143.48
+worker 3 episode_reward=138.57
+worker 4 episode_reward=163.30
+worker 7 episode_reward=40.60
+worker 5 episode_reward=154.81
+worker 2 episode_reward=190.30
+mean=[  15.767332 -119.28932   -99.15072   -26.548717 -776.474     456.86884
+ -392.04355    40.711582] std=[3.4839203 4.01716   3.289079  4.2817793 2.3307908 5.543999  2.6697571
+ 4.123295 ]
+ V=23.297378540039062
+worker 1 episode_reward=160.29
+worker 6 episode_reward=109.80
+worker 0 episode_reward=157.82
+worker 3 episode_reward=141.90
+worker 7 episode_reward=152.96
+worker 0 loss=-8453.0459 (avg/step=-422.6523) at local_t=532
+worker 1 episode_reward=41.65
+worker 6 episode_reward=39.50
+worker 0 episode_reward=38.22
+worker 2 episode_reward=152.29
+worker 5 episode_reward=161.73
+worker 3 episode_reward=150.82
+worker 4 episode_reward=184.01
+worker 6 episode_reward=139.19
+mean=[ -5.5874186 -54.846928   21.25413   -10.797219   -8.833807    5.757226
+   5.8003216 -50.75383  ] std=[3.4828446 4.0171    3.2861888 4.2976313 2.3389714 5.546118  2.6657605
+ 4.128248 ]
+ V=41.35647964477539
+worker 7 episode_reward=152.76
+worker 0 episode_reward=149.56
+worker 2 episode_reward=164.00
+worker 0 loss=6092.8301 (avg/step=304.6415) at local_t=647
+worker 5 episode_reward=147.36
+worker 1 episode_reward=220.92
+worker 3 episode_reward=137.52
+worker 6 episode_reward=143.92
+worker 7 episode_reward=142.34
+worker 2 episode_reward=130.52
+mean=[    7.397382  -125.775085  -125.724335   -28.840206 -1004.5326
+   565.08374   -534.4035      66.00844 ] std=[3.4816163 4.027264  3.2897615 4.3019953 2.341153  5.5554185 2.6743264
+ 4.123188 ]
+ V=8.22085189819336
+worker 4 episode_reward=136.23
+worker 0 episode_reward=157.13
+worker 5 episode_reward=134.10
+worker 1 episode_reward=134.72
+worker 4 episode_reward=40.92
+worker 6 episode_reward=153.35
+worker 3 episode_reward=157.13
+worker 5 episode_reward=38.42
+worker 7 episode_reward=136.87
+worker 6 episode_reward=43.68
+worker 0 loss=3325.2537 (avg/step=166.2627) at local_t=765
+worker 3 episode_reward=33.94
+worker 2 episode_reward=158.67
+worker 0 episode_reward=153.74
+mean=[    7.2317863  -235.58353    -129.39705     -72.42097   -1476.6013
+   847.8055     -672.20514       8.624497 ] std=[3.4862735 4.03147   3.2920353 4.305933  2.336212  5.5489364 2.6759577
+ 4.118569 ]
+ V=94.08103942871094
+worker 4 episode_reward=129.53
+worker 1 episode_reward=130.98
+worker 2 episode_reward=36.00
+worker 5 episode_reward=126.59
+worker 4 episode_reward=50.22
+worker 2 episode_reward=38.25
+worker 6 episode_reward=155.90
+worker 7 episode_reward=154.80
+worker 5 episode_reward=44.74
+worker 3 episode_reward=153.14
+worker 4 episode_reward=45.28
+worker 6 episode_reward=45.07
+worker 0 episode_reward=151.08
+worker 5 episode_reward=34.80
+worker 1 episode_reward=146.51
+worker 0 loss=2335.1929 (avg/step=116.7596) at local_t=883
+worker 5 episode_reward=46.08
+worker 2 episode_reward=140.74
+mean=[  90.60733  -241.02565   206.60231  -248.58572    40.59388    16.825357
+  410.76654  -463.32684 ] std=[3.4921842 4.033075  3.3026657 4.2990813 2.338718  5.544847  2.6672873
+ 4.1375036]
+ V=66.2863998413086
+worker 1 episode_reward=32.25
+worker 3 episode_reward=141.50
+worker 7 episode_reward=154.78
+worker 6 episode_reward=137.57
+worker 1 episode_reward=43.90
+worker 4 episode_reward=145.64
+worker 7 episode_reward=33.83
+worker 1 episode_reward=40.07
+worker 5 episode_reward=129.20
+worker 2 episode_reward=155.61
+worker 5 episode_reward=32.94
+worker 0 loss=5693.2627 (avg/step=284.6631) at local_t=983
+worker 6 episode_reward=133.48
+worker 3 episode_reward=161.77
+worker 2 episode_reward=38.55
+mean=[  11.409199 -115.38187  -111.09413   -21.433512 -910.8736    512.23584
+ -488.01358    63.312572] std=[3.4972708 4.035841  3.2946336 4.2688527 2.3354878 5.543436  2.6608937
+ 4.1478686]
+ V=27.573097229003906
+### Performance : 21659414 STEPS in 14970 sec. 1447 STEPS/sec. 5.21M STEPS/hour
+worker 4 episode_reward=139.99
+worker 5 episode_reward=36.44
+worker 0 episode_reward=204.65
+worker 1 episode_reward=165.16
+worker 7 episode_reward=158.52
+worker 5 episode_reward=39.05
+worker 6 episode_reward=154.89
+worker 2 episode_reward=156.95
+worker 3 episode_reward=156.45
+worker 0 loss=233.9497 (avg/step=11.6975) at local_t=1089
+worker 4 episode_reward=143.01
+worker 0 episode_reward=142.85
+worker 6 episode_reward=35.99
+mean=[  -42.640625  -204.6743    -155.03775    -67.20472  -1556.0005
+   922.708     -722.46765     12.726165] std=[3.4930165 4.041507  3.3009865 4.2817087 2.3343294 5.5344863 2.6632764
+ 4.1616807]
+ V=91.52574157714844
+worker 1 episode_reward=150.47
+worker 7 episode_reward=152.08
+worker 5 episode_reward=144.19
+worker 4 episode_reward=38.43
+worker 1 episode_reward=40.32
+worker 7 episode_reward=39.88
+worker 3 episode_reward=116.58
+worker 2 episode_reward=155.21
+worker 4 episode_reward=45.37
+worker 0 episode_reward=151.55
+worker 6 episode_reward=148.49
+worker 5 episode_reward=126.78
+mean=[ 132.55696 -303.82596  258.75247 -305.22342   39.38064   45.48353
+  502.45172 -554.97095] std=[3.4811125 4.0475917 3.300411  4.3036737 2.330544  5.5237074 2.667794
+ 4.1452265]
+ V=80.03438568115234
+worker 7 episode_reward=115.87
+worker 0 loss=-209.7357 (avg/step=-10.4868) at local_t=1207
+worker 1 episode_reward=157.00
+worker 4 episode_reward=112.80
+worker 3 episode_reward=157.37
+worker 2 episode_reward=158.83
+worker 6 episode_reward=117.10
+worker 5 episode_reward=130.55
+worker 0 episode_reward=149.03
+worker 1 episode_reward=127.01
+worker 7 episode_reward=144.64
+worker 4 episode_reward=113.07
+worker 3 episode_reward=129.34
+worker 2 episode_reward=149.17
+mean=[ -9.386152 -36.201572  25.546143 -40.173397  14.41932  -16.30829
+  39.912132 -70.374405] std=[3.4979117 4.0401998 3.2930818 4.304915  2.332025  5.5384    2.6799254
+ 4.1731186]
+ V=20.994922637939453
+worker 6 episode_reward=145.53
+worker 5 episode_reward=157.44
+worker 0 episode_reward=155.58
+worker 0 loss=302.3202 (avg/step=21.5943) at local_t=1313
+worker 1 episode_reward=134.54
+worker 7 episode_reward=131.69
+worker 4 episode_reward=152.24
+worker 3 episode_reward=134.42
+worker 2 episode_reward=161.46
+worker 6 episode_reward=139.34
+worker 5 episode_reward=148.56
+worker 0 episode_reward=160.15
+mean=[   -5.253395  -201.60028   -135.03961    -58.426296 -1389.832
+   797.55865   -671.2934      31.219862] std=[3.5000753 4.039211  3.2939212 4.3016543 2.332828  5.5389886 2.6825304
+ 4.19129  ]
+ V=105.2285385131836
+worker 1 episode_reward=142.27
+worker 7 episode_reward=161.95
+worker 3 episode_reward=141.44
+worker 4 episode_reward=148.12
+worker 0 loss=-1804.7297 (avg/step=-90.2365) at local_t=1430
+worker 2 episode_reward=146.30
+worker 4 episode_reward=45.02
+worker 5 episode_reward=128.70
+worker 0 episode_reward=137.00
+worker 6 episode_reward=153.90
+worker 2 episode_reward=39.81
+worker 7 episode_reward=112.69
+worker 5 episode_reward=39.69
+worker 1 episode_reward=157.92
+worker 3 episode_reward=145.71
+mean=[  42.12187  -147.40762   134.4739   -175.58633    63.60728   -38.578033
+  266.80368  -316.11874 ] std=[3.5088592 4.036848  3.2950366 4.3061423 2.3317537 5.5652294 2.6859822
+ 4.19194  ]
+ V=41.81431579589844
+worker 0 episode_reward=146.48
+worker 4 episode_reward=151.93
+worker 6 episode_reward=159.31
+worker 2 episode_reward=154.99
+worker 7 episode_reward=148.04
+worker 0 loss=-1023.1919 (avg/step=-51.1596) at local_t=1544
+worker 1 episode_reward=158.90
+worker 5 episode_reward=151.01
+worker 3 episode_reward=153.16
+worker 4 episode_reward=135.24
+worker 0 episode_reward=155.51
+mean=[ -12.106215 -167.36267   -15.848254  -88.17983  -816.05      510.08624
+ -270.7729    -84.83047 ] std=[3.5009868 4.034647  3.2977312 4.315504  2.3360014 5.5623813 2.686895
+ 4.199673 ]
+ V=100.25764465332031
+worker 2 episode_reward=138.67
+worker 7 episode_reward=152.60
+worker 6 episode_reward=154.39
+worker 1 episode_reward=123.20
+worker 0 episode_reward=49.13
+worker 5 episode_reward=159.73
+worker 3 episode_reward=129.71
+worker 0 loss=-1282.1995 (avg/step=-64.1100) at local_t=1646
+worker 4 episode_reward=150.40
+worker 3 episode_reward=41.66
+worker 2 episode_reward=152.47
+worker 7 episode_reward=154.09
+worker 6 episode_reward=135.46
+worker 0 episode_reward=130.30
+worker 1 episode_reward=156.02
+mean=[   41.409004   -180.11154     -85.0715      -66.931725  -1127.7052
+   625.65045    -513.88916       6.7604604] std=[3.5155487 4.024708  3.2913742 4.294421  2.3455067 5.540444  2.687732
+ 4.210424 ]
+ V=102.23529815673828
+worker 5 episode_reward=160.07
+worker 4 episode_reward=138.98
+worker 1 episode_reward=39.69
+worker 3 episode_reward=151.49
+worker 4 episode_reward=48.62
+worker 7 episode_reward=135.47
+worker 0 loss=35.6057 (avg/step=1.7803) at local_t=1747
+worker 1 episode_reward=41.97
+worker 2 episode_reward=147.17
+worker 0 episode_reward=132.39
+worker 6 episode_reward=155.04
+worker 4 episode_reward=39.61
+worker 7 episode_reward=42.46
+worker 0 episode_reward=39.23
+worker 5 episode_reward=145.15
+worker 4 episode_reward=41.95
+worker 3 episode_reward=132.39
+mean=[ 118.548134 -249.21709   213.35255  -248.58028   -48.823105   80.9197
+  385.95905  -426.24106 ] std=[3.5179188 4.0283694 3.2905111 4.2805634 2.3446624 5.5572224 2.702566
+ 4.2017336]
+ V=83.63566589355469
+worker 7 episode_reward=38.77
+worker 5 episode_reward=39.40
+worker 2 episode_reward=141.07
+worker 1 episode_reward=134.47
+worker 4 episode_reward=51.38
+worker 5 episode_reward=49.63
+worker 6 episode_reward=158.31
+worker 2 episode_reward=38.98
+worker 0 episode_reward=157.18
+worker 0 loss=1546.8971 (avg/step=96.6811) at local_t=1850
+worker 3 episode_reward=128.59
+worker 7 episode_reward=164.58
+worker 0 episode_reward=46.62
+worker 1 episode_reward=132.52
+worker 6 episode_reward=128.68
+worker 4 episode_reward=153.58
+worker 2 episode_reward=123.13
+mean=[ 104.942665 -222.51897   193.71352  -221.66345   -36.02626    60.690838
+  333.86322  -378.27808 ] std=[3.5169566 4.0394826 3.2947483 4.2919955 2.3501315 5.5495806 2.710681
+ 4.1822915]
+ V=63.290016174316406
+worker 5 episode_reward=156.56
+worker 3 episode_reward=129.62
+worker 5 episode_reward=38.44
+worker 2 episode_reward=46.39
+worker 7 episode_reward=135.13
+worker 0 episode_reward=128.62
+worker 1 episode_reward=136.23
+worker 0 loss=-4391.9902 (avg/step=-219.5995) at local_t=1958
+worker 4 episode_reward=138.03
+worker 7 episode_reward=46.18
+worker 6 episode_reward=160.71
+worker 0 episode_reward=49.59
+worker 3 episode_reward=168.12
+worker 2 episode_reward=132.74
+worker 5 episode_reward=152.82
+mean=[ 115.752174 -281.74765   232.64131  -289.44147    50.300705   28.459625
+  469.34744  -526.4028  ] std=[3.516508  4.0334764 3.3093536 4.3086753 2.347918  5.5810595 2.713247
+ 4.17889  ]
+ V=71.41542053222656
+### Performance : 21667501 STEPS in 14988 sec. 1446 STEPS/sec. 5.20M STEPS/hour
+worker 3 episode_reward=40.82
+worker 1 episode_reward=151.96
+worker 0 episode_reward=132.07
+worker 4 episode_reward=155.72
+worker 6 episode_reward=155.70
+worker 7 episode_reward=146.13
+worker 1 episode_reward=45.60
+worker 2 episode_reward=153.28
+worker 0 loss=-466.3717 (avg/step=-23.3186) at local_t=2068
+worker 5 episode_reward=134.76
+worker 3 episode_reward=135.99
+worker 1 episode_reward=41.96
+mean=[  24.140913  -81.92397   -93.45008   -31.185827 -708.07556   365.5604
+ -400.5792     51.001892] std=[3.5109046 4.0235896 3.312427  4.315053  2.3482244 5.584133  2.7010145
+ 4.182394 ]
+ V=4.859557151794434
+worker 4 episode_reward=131.22
+worker 0 episode_reward=150.99
+worker 5 episode_reward=126.40
+worker 6 episode_reward=152.81
+worker 2 episode_reward=160.33
+worker 7 episode_reward=125.54
+worker 3 episode_reward=132.50
+worker 1 episode_reward=142.80
+worker 0 episode_reward=153.37
+worker 0 loss=171.9453 (avg/step=13.2266) at local_t=2174
+worker 4 episode_reward=149.60
+worker 1 episode_reward=47.87
+mean=[ 118.32553  -250.93637   214.1637   -252.79774     4.83304    47.689625
+  394.34177  -433.58636 ] std=[3.5157309 4.0306463 3.3121808 4.3167186 2.34647   5.563036  2.7000039
+ 4.1890764]
+ V=64.7650146484375
+worker 0 episode_reward=42.94
+worker 6 episode_reward=151.76
+worker 5 episode_reward=161.82
+worker 7 episode_reward=163.80
+worker 2 episode_reward=157.19
+worker 3 episode_reward=150.01
+worker 4 episode_reward=156.53
+worker 1 episode_reward=152.69
+worker 2 episode_reward=124.88
+worker 0 episode_reward=162.32
+worker 0 loss=1034.2446 (avg/step=68.9496) at local_t=2277
+worker 5 episode_reward=146.48
+worker 7 episode_reward=151.82
+worker 6 episode_reward=138.79
+worker 3 episode_reward=131.51
+mean=[ 114.23908 -246.69911  210.45183 -245.97105  -68.13695   84.07484
+  367.3331  -415.16333] std=[3.4964952 4.0297728 3.3102362 4.3207736 2.3471837 5.5605845 2.6963289
+ 4.189596 ]
+ V=97.8724594116211
+worker 7 episode_reward=38.80
+worker 6 episode_reward=36.24
+worker 3 episode_reward=35.14
+worker 4 episode_reward=154.17
+worker 1 episode_reward=137.22
+worker 2 episode_reward=152.85
+worker 5 episode_reward=140.97
+worker 0 episode_reward=148.51
+worker 0 loss=1064.5099 (avg/step=53.2255) at local_t=2393
+worker 7 episode_reward=151.86
+worker 6 episode_reward=157.30
+mean=[  39.728813 -158.1034    140.0018   -183.33752    43.96374   -33.736202
+  268.15533  -334.09146 ] std=[3.494453  4.032663  3.3107276 4.32062   2.3427427 5.5627313 2.699257
+ 4.2018814]
+ V=62.70051574707031
+worker 1 episode_reward=131.83
+worker 4 episode_reward=136.70
+worker 3 episode_reward=132.24
+worker 2 episode_reward=145.01
+worker 5 episode_reward=149.26
+worker 0 episode_reward=159.12
+worker 3 episode_reward=49.48
+worker 5 episode_reward=39.51
+worker 2 episode_reward=38.50
+worker 3 episode_reward=41.17
+worker 7 episode_reward=158.90
+worker 6 episode_reward=161.67
+worker 4 episode_reward=157.49
+worker 1 episode_reward=160.76
+mean=[  36.943707 -115.822044  -83.443275  -38.458168 -705.6051    374.351
+ -375.81253    24.310812] std=[3.492896  4.0348845 3.316836  4.3179955 2.3399298 5.5498886 2.6997323
+ 4.1997824]
+ V=16.113964080810547
+worker 7 episode_reward=40.79
+worker 0 episode_reward=147.42
+worker 0 loss=-31.5431 (avg/step=-1.7524) at local_t=2509
+worker 2 episode_reward=156.86
+worker 5 episode_reward=120.66
+worker 0 episode_reward=43.41
+worker 3 episode_reward=159.88
+worker 6 episode_reward=150.10
+worker 4 episode_reward=156.06
+worker 1 episode_reward=155.70
+worker 0 episode_reward=46.81
+worker 7 episode_reward=151.38
+worker 6 episode_reward=43.45
+worker 1 episode_reward=41.04
+worker 0 episode_reward=43.60
+mean=[  -26.101683  -173.7422     -72.77335    -75.679245 -1020.24084
+   622.444     -416.2347     -49.96645 ] std=[3.4742012 4.0332985 3.312298  4.316574  2.3400562 5.5518928 2.7019088
+ 4.197749 ]
+ V=86.22068786621094
+worker 2 episode_reward=156.09
+worker 5 episode_reward=164.07
+worker 0 loss=-4086.7070 (avg/step=-204.3354) at local_t=2617
+worker 3 episode_reward=146.94
+worker 4 episode_reward=136.56
+worker 7 episode_reward=151.50
+worker 1 episode_reward=136.66
+worker 6 episode_reward=154.47
+worker 0 episode_reward=144.66
+worker 2 episode_reward=145.79
+worker 3 episode_reward=157.44
+mean=[ 123.407234 -269.2638    229.56316  -266.82745   -12.638531   62.275173
+  420.2141   -461.14404 ] std=[3.4671447 4.026731  3.3225064 4.3114696 2.3449209 5.558988  2.7016153
+ 4.2127886]
+ V=87.04385375976562
+worker 6 episode_reward=34.61
+worker 5 episode_reward=146.17
+worker 4 episode_reward=153.03
+worker 7 episode_reward=163.81
+worker 1 episode_reward=132.61
+worker 0 loss=1152.3925 (avg/step=57.6196) at local_t=2732
+worker 0 episode_reward=152.45
+worker 1 episode_reward=38.79
+worker 2 episode_reward=161.75
+worker 6 episode_reward=162.30
+worker 5 episode_reward=153.64
+worker 3 episode_reward=159.69
+mean=[-13.214994  -55.061844   35.688942  -42.414062    6.8176494 -12.892161
+  49.14438   -95.20955  ] std=[3.4643035 4.01915   3.3150368 4.3191524 2.348457  5.568955  2.701893
+ 4.2129273]
+ V=46.70419692993164
+worker 2 episode_reward=39.56
+worker 4 episode_reward=152.54
+worker 7 episode_reward=138.37
+worker 0 episode_reward=154.42
+worker 1 episode_reward=127.62
+worker 2 episode_reward=42.21
+worker 0 loss=1022.5620 (avg/step=51.1281) at local_t=2846
+worker 1 episode_reward=33.41
+worker 5 episode_reward=127.93
+worker 3 episode_reward=146.15
+worker 6 episode_reward=157.98
+worker 7 episode_reward=135.92
+worker 4 episode_reward=136.02
+worker 7 episode_reward=47.95
+worker 0 episode_reward=147.24
+mean=[   0.88840455 -179.82301     -20.74707    -100.89945    -834.19196
+  516.4969     -277.00656     -83.23535   ] std=[3.463875  4.0152173 3.3118162 4.336055  2.3627884 5.5625267 2.6942215
+ 4.2035956]
+ V=100.3313980102539
+worker 2 episode_reward=143.98
+worker 5 episode_reward=155.35
+worker 2 episode_reward=35.07
+worker 1 episode_reward=149.12
+worker 3 episode_reward=152.16
+worker 4 episode_reward=138.69
+worker 6 episode_reward=148.13
+worker 7 episode_reward=141.46
+worker 0 loss=139.1913 (avg/step=6.9596) at local_t=2959
+worker 3 episode_reward=37.53
+worker 0 episode_reward=151.72
+worker 3 episode_reward=53.94
+worker 5 episode_reward=152.84
+mean=[  90.78038   -197.01067    177.15338   -201.6944      -4.4819613
+   30.056812   304.95615   -344.64798  ] std=[3.4836543 4.0300508 3.3141599 4.350624  2.3739314 5.575373  2.688376
+ 4.202027 ]
+ V=49.24861526489258
+worker 2 episode_reward=150.04
+worker 1 episode_reward=151.20
+worker 0 episode_reward=39.03
+### Performance : 21675487 STEPS in 15006 sec. 1444 STEPS/sec. 5.20M STEPS/hour
+worker 4 episode_reward=160.29
+worker 6 episode_reward=153.39
+worker 1 episode_reward=37.82
+worker 2 episode_reward=35.66
+worker 7 episode_reward=151.06
+worker 0 loss=164.1354 (avg/step=8.2068) at local_t=3063
+worker 0 episode_reward=163.20
+worker 3 episode_reward=147.43
+worker 6 episode_reward=116.36
+worker 5 episode_reward=150.54
+mean=[  51.80979 -123.31355   99.27568 -121.88136 -174.95944   97.14164
+  101.13372 -184.94867] std=[3.4895093 4.024148  3.3163714 4.3456783 2.37468   5.564514  2.6865156
+ 4.194035 ]
+ V=58.46100616455078
+worker 0 episode_reward=39.98
+worker 4 episode_reward=141.18
+worker 5 episode_reward=34.12
+worker 2 episode_reward=152.88
+worker 1 episode_reward=163.39
+worker 7 episode_reward=149.11
+worker 0 episode_reward=34.88
+worker 6 episode_reward=147.29
+worker 0 loss=9567.0361 (avg/step=478.3518) at local_t=3176
+worker 3 episode_reward=162.16
+worker 4 episode_reward=107.29
+worker 2 episode_reward=143.32
+mean=[  1.8481628 -35.17181    32.343765  -42.094032   25.160667  -20.667177
+  54.716095  -74.61033  ] std=[3.4925363 4.0225825 3.3082154 4.3411345 2.3738844 5.5653753 2.691161
+ 4.183734 ]
+ V=12.529581069946289
