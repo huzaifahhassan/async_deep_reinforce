@@ -1,5 +1,5 @@
 # Custom Gymnasium MuJoCo environment for the 3D-printed biped
-# (8dof_biped/8dof_biped_stable.xml), mirroring Walker2d-v5's own
+# (robots/8dof_biped/8dof_biped_stable.xml), mirroring Walker2d-v5's own
 # MujocoEnv subclass structure (gymnasium/envs/mujoco/walker2d_v5.py),
 # which this project already traces end to end -- see
 # docs/superpowers/specs/2026-11-27-simple-biped-env-design.md.
@@ -16,7 +16,7 @@ from constants import (ENV_ID, OBS_SIZE, ACTION_SIZE, FRAME_SKIP,
                         FORWARD_REWARD_WEIGHT, MAX_EPISODE_STEPS)
 
 _MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "..", "..", "8dof_biped", "8dof_biped_stable.xml")
+                           "..", "..", "robots", "8dof_biped", "8dof_biped_stable.xml")
 
 
 def rotate_vector_by_quat(q, v):

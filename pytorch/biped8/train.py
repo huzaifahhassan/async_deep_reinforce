@@ -1,5 +1,5 @@
-# Continuous-control counterpart of ../train.py. Same global model +
-# shared optimizer + PARALLEL_SIZE worker-process setup; see ../train.py
+# Continuous-control counterpart of ../atari/train.py. Same global model +
+# shared optimizer + PARALLEL_SIZE worker-process setup; see ../atari/train.py
 # for why the spawn code below has to live behind the __main__ guard on
 # Windows. Run this file directly to train.
 import glob

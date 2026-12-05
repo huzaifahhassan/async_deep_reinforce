@@ -1,8 +1,8 @@
-# Continuous-control counterpart of ../model.py. Walker2d's observation is
+# Continuous-control counterpart of ../atari/model.py. Walker2d's observation is
 # already a flat vector of joint angles/velocities (MuJoCo gives you the
 # full physics state directly, no raw pixels to convolve over), so there's
 # no conv trunk here -- just two FC layers over the observation, same as
-# ../model.py's post-conv FC stack. The output side changes more: instead
+# ../atari/model.py's post-conv FC stack. The output side changes more: instead
 # of one softmax over a handful of discrete actions, the policy head
 # outputs the mean of a per-dimension Gaussian (plus a learned,
 # state-independent log-std), since each of Walker2d's 6 joints takes a
@@ -15,7 +15,7 @@ import torch.nn.functional as F
 
 
 def _init_fc(layer):
-  # mirrors _fc_variable in ../../game_ac_network.py
+  # mirrors _fc_variable in ../../tensorflow_original/game_ac_network.py
   fan_in = layer.in_features
   d = 1.0 / math.sqrt(fan_in)
   nn.init.uniform_(layer.weight, -d, d)
@@ -68,12 +68,12 @@ def l2_loss(x):
 def step_loss(mean, std, v, action, advantage, target_return, entropy_beta):
   """
   One rollout step's contribution to the total A3C loss -- continuous-action
-  counterpart of ../model.py's step_loss. `action` is the actual sample
+  counterpart of ../atari/model.py's step_loss. `action` is the actual sample
   taken during the rollout (detached, like the discrete version's
   action_index); its log-probability under the *current* mean/std is what
   the policy gradient term uses, exactly as log_pi[action_index] does for
   the discrete case. `advantage` and `target_return` must already be
-  detached constants -- same contract as ../model.py's step_loss.
+  detached constants -- same contract as ../atari/model.py's step_loss.
   """
   dist = torch.distributions.Normal(mean, std)
 

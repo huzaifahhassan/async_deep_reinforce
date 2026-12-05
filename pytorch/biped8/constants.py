@@ -1,7 +1,7 @@
 # Hyperparameters for the 8-joint biped robot, duplicated here (not shared
-# with ../mujoco/constants.py) so this folder is self-contained and
-# importable on its own -- same convention ../mujoco/constants.py follows
-# relative to ../constants.py.
+# with ../walker2d/constants.py) so this folder is self-contained and
+# importable on its own -- same convention ../walker2d/constants.py follows
+# relative to ../atari/constants.py.
 #
 # See docs/superpowers/specs/2026-11-27-simple-biped-env-design.md for the
 # full derivation of every value below.
@@ -24,8 +24,13 @@ MAX_EPISODE_STEPS = 400
 LOCAL_T_MAX = 20 # steps a worker plays before it bootstraps + syncs (the "n" in n-step returns)
 RMSP_ALPHA = 0.99 # decay parameter for RMSProp
 RMSP_EPSILON = 0.1 # epsilon parameter for RMSProp
-CHECKPOINT_DIR = 'checkpoints_biped8'
-LOG_DIR = 'tmp/a3c_log_biped8'
+# Everything one training run writes (checkpoints, logs) lives in
+# runs/<RUN_NAME>/. Change RUN_NAME to start a separate run; keep it to
+# resume the existing one from its latest checkpoint.
+RUN_NAME = 'run3'
+RUN_DIR = 'runs/' + RUN_NAME
+CHECKPOINT_DIR = RUN_DIR + '/checkpoints'
+LOG_DIR = RUN_DIR + '/tensorboard'
 SAVE_INTERVAL_SEC = 300 # how often train.py checkpoints while training keeps running
 # How to watch training:
 #   "grid"    - one window tiling every worker's camera, like CCTV (cctv.py)

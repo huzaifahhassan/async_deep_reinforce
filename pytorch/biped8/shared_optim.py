@@ -1,4 +1,4 @@
-# PyTorch counterpart of ../rmsprop_applier.py.
+# PyTorch counterpart of ../../tensorflow_original/rmsprop_applier.py.
 #
 # Why not just use torch.optim.RMSprop? Because A3C needs "shared" RMSProp:
 # one set of accumulator statistics per *global* parameter, updated by
@@ -16,7 +16,7 @@
 # The update rule itself is written out by hand (rather than subclassing
 # torch.optim.RMSprop) so it matches rmsprop_applier.py's math exactly,
 # term for term -- see test_shared_optim.py, which checks it against the
-# same hand-computed numbers as ../rmsprop_applier_test.py.
+# same hand-computed numbers as ../../tensorflow_original/rmsprop_applier_test.py.
 import torch
 from torch.optim import Optimizer
 

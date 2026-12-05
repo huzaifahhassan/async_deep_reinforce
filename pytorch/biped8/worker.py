@@ -1,4 +1,4 @@
-# Continuous-control counterpart of ../mujoco/worker.py, driving the custom
+# Continuous-control counterpart of ../walker2d/worker.py, driving the custom
 # biped instead of Walker2d-v5. Same rollout/bootstrap/async-gradient-push
 # structure; the only biped-specific line is the `import biped_env` below,
 # which registers ENV_ID as a side effect before gym.make can find it.
@@ -24,7 +24,7 @@ def _to_tensor(obs):
 
 def anneal_learning_rate(optimizer, initial_lr, global_t, max_global_time_step):
   # linear decay from initial_lr down to 0 as the *shared* global_t
-  # approaches max_global_time_step -- see ../worker.py for why setting
+  # approaches max_global_time_step -- see ../atari/worker.py for why setting
   # group['lr'] here is safe across processes
   lr = initial_lr * (max_global_time_step - global_t) / max_global_time_step
   lr = max(lr, 0.0)
@@ -83,7 +83,7 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
     start_local_t = local_t
 
     # play up to LOCAL_T_MAX steps (fewer if the episode ends first) before
-    # computing a gradient update -- see ../worker.py for why grad must
+    # computing a gradient update -- see ../atari/worker.py for why grad must
     # stay enabled through this loop
     for i in range(LOCAL_T_MAX):
       obs_t = _to_tensor(obs)
@@ -112,7 +112,7 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
       terminal = terminated or truncated
       episode_reward += reward
 
-      # no reward clipping here (unlike ../worker.py's Atari case) --
+      # no reward clipping here (unlike ../atari/worker.py's Atari case) --
       # MuJoCo's reward is already a dense, shaped scalar (forward velocity
       # minus a control-cost penalty), and clipping would throw away
       # exactly the magnitude information that makes that shaping useful
@@ -146,7 +146,7 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
       R = v_final[0].item()
 
     # walk the rollout backwards accumulating the discounted n-step return,
-    # same backward loop as ../worker.py
+    # same backward loop as ../atari/worker.py
     total_loss = torch.zeros(())
     for i in reversed(range(len(rewards))):
       R = rewards[i] + GAMMA * R
@@ -154,7 +154,7 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
       total_loss = total_loss + step_loss(means[i], stds[i], values[i],
                                           actions[i], advantage, R, ENTROPY_BETA)
 
-    # boundary-crossing check, not an exact modulo -- see ../worker.py
+    # boundary-crossing check, not an exact modulo -- see ../atari/worker.py
     if rank == 0 and local_t - prev_loss_log_t >= LOG_INTERVAL:
       prev_loss_log_t = local_t
       print("worker 0 loss={:.4f} (avg/step={:.4f}) at local_t={}".format(

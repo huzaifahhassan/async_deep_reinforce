@@ -2,6 +2,30 @@
 
 Asynchronous deep reinforcement learning
 
+## Repository layout
+
+```
+tensorflow_original/   original TensorFlow A3C for Atari Pong (run scripts from this folder)
+pytorch/
+  atari/               PyTorch port of the Pong A3C
+  walker2d/            continuous-control A3C on MuJoCo Walker2d-v5
+  biped4/              A3C on the custom 4-joint biped
+  biped8/              A3C on the custom 8-joint biped (+ cctv.py grid viewer)
+robots/
+  simple_biped/        MJCF + STL meshes of the 4-joint biped
+  8dof_biped/          MJCF + STL meshes of the 8-joint biped
+roms/pong.bin          Atari ROM used by both Pong versions
+docs/                  design specs and implementation plans
+```
+
+Every `pytorch/<project>/` folder holds only code and tests and is run from
+inside that folder (`cd pytorch/biped8 && python train.py`). Everything a
+training run writes goes to `pytorch/<project>/runs/<RUN_NAME>/` (checkpoints,
+logs, clips), set by `RUN_NAME` in that folder's `constants.py`; `runs/` is
+not tracked by git.
+
+The sections below describe the original TensorFlow version.
+
 ## About
 
 An attempt to repdroduce Google Deep Mind's paper "Asynchronous Methods for Deep Reinforcement Learning."

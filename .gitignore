@@ -5,6 +5,9 @@ checkpoints*/*
 **/checkpoints*/*
 clips*/*
 **/clips*/*
+# training output (checkpoints, logs, clips) for every project
+runs/
+**/runs/
 .venv/
 .claude/worktrees/
 .superpowers/
