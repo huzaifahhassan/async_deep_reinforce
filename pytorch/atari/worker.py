@@ -160,7 +160,7 @@ def worker(rank, global_model, optimizer, counter, counter_lock, stop_flag,
       R = rewards[i] + GAMMA * R
       advantage = (R - values[i]).detach()
       total_loss = total_loss + step_loss(pis[i], values[i], actions[i],
-                                          advantage, R, ENTROPY_BETA)
+                                          advantage, R, ENTROPY_BETA) # we are calc loss per timestep and summing it up to get total loss for the rollout
 
     # boundary-crossing check, not an exact modulo -- a rollout can end
     # early (episode terminates mid-rollout), which shifts local_t off of

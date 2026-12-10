@@ -5,3 +5,5 @@ matplotlib
 ale-py
 mujoco
 gymnasium[mujoco]
+tyro
+tensorboard

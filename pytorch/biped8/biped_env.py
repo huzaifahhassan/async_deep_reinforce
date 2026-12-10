@@ -5,6 +5,7 @@
 # docs/superpowers/specs/2026-11-27-simple-biped-env-design.md.
 import os
 
+import mujoco
 import numpy as np
 import gymnasium as gym
 from gymnasium.envs.mujoco import MujocoEnv
@@ -13,10 +14,11 @@ from gymnasium.spaces import Box
 from constants import (ENV_ID, OBS_SIZE, ACTION_SIZE, FRAME_SKIP,
                         HEALTHY_HEIGHT_RANGE, TILT_LIMIT, CTRL_COST_WEIGHT,
                         RESET_NOISE_SCALE, HEALTHY_REWARD,
-                        FORWARD_REWARD_WEIGHT, MAX_EPISODE_STEPS)
+                        FORWARD_REWARD_WEIGHT, RADIAL_DISTANCE_WEIGHT, MAX_EPISODE_STEPS)
 
-_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "..", "..", "robots", "8dof_biped", "8dof_biped_stable.xml")
+_ROBOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "..", "robots", "8dof_biped")
+_MODEL_PATH = os.path.join(_ROBOT_DIR, "8dof_biped_stable.xml")
 
 
 def rotate_vector_by_quat(q, v):
@@ -50,11 +52,21 @@ class BipedEnv(MujocoEnv):
       "render_modes": ["human", "rgb_array", "depth_array", "rgbd_tuple"],
   }
 
-  def __init__(self, **kwargs):
+  def __init__(self, xml_file=None, **kwargs):
+    # xml_file: another scene for the same robot (e.g. with stairs), given
+    # as a path or a file name inside robots/8dof_biped/. Default: flat floor.
+    if xml_file is None:
+      model_path = _MODEL_PATH
+    elif os.path.isabs(xml_file) or os.path.exists(xml_file):
+      model_path = os.path.abspath(xml_file)
+    else:
+      model_path = os.path.join(_ROBOT_DIR, xml_file)
     observation_space = Box(low=-np.inf, high=np.inf, shape=(OBS_SIZE,), dtype=np.float64)
-    MujocoEnv.__init__(self, _MODEL_PATH, FRAME_SKIP,
+    MujocoEnv.__init__(self, model_path, FRAME_SKIP,
                         observation_space=observation_space, **kwargs)
     self.metadata["render_fps"] = int(np.round(1.0 / self.dt))
+    self._base_body_id = self.model.body("Base").id
+    self._floor_z = self.model.geom("floor").pos[2]
 
   def _get_obs(self):
     position = self.data.qpos.flat[2:]  # drop x, y -- not just x, this robot isn't planar
@@ -63,10 +75,29 @@ class BipedEnv(MujocoEnv):
 
   @property
   def base_height(self):
-    """Height of the Base origin above the floor. qpos[2] alone is not a
-    height: it is world z, which is about 0 at reset because the XML puts
-    the floor below the origin."""
-    return self.data.qpos[2] - self.model.geom("floor").pos[2]
+    """Height of the Base origin above the ground directly under it. qpos[2]
+    alone is not a height: it is world z, which is about 0 at reset because
+    the XML puts the floor below the origin. On flat ground this is exactly
+    qpos[2] - floor z; with stairs it is measured from the step underneath,
+    so climbing doesn't push the robot out of HEALTHY_HEIGHT_RANGE."""
+    return self.data.qpos[2] - self._ground_z_below_base()
+
+  def _ground_z_below_base(self):
+    # cast a ray straight down from the Base, skipping the robot's own parts
+    # (only world-fixed geoms -- floor, steps -- count as ground)
+    point = self.data.xpos[self._base_body_id].copy()
+    down = np.array([0.0, 0.0, -1.0])
+    hit_geom = np.array([-1], dtype=np.int32)
+    for _ in range(10):
+      distance = mujoco.mj_ray(self.model, self.data, point, down, None, 1,
+                               self._base_body_id, hit_geom)
+      if hit_geom[0] < 0:
+        return self._floor_z  # nothing below (off the edge of the world)
+      point = point + down * distance
+      if self.model.geom_bodyid[hit_geom[0]] == 0:  # body 0 = the world
+        return point[2]
+      point = point + down * 1e-6  # hit a leg: continue the ray below it
+    return self._floor_z
 
   @property
   def is_healthy(self):
@@ -95,8 +126,9 @@ class BipedEnv(MujocoEnv):
     healthy = self.is_healthy
     forward_reward = FORWARD_REWARD_WEIGHT * x_velocity 
     healthy_reward = HEALTHY_REWARD if healthy else 0.0
+    further_reward = RADIAL_DISTANCE_WEIGHT * np.linalg.norm(self.data.qpos[0:2])  # this is like doing root(x^2 + y^2) to get the distance from the origin in the xy-plane
     ctrl_cost = CTRL_COST_WEIGHT * np.sum(np.square(action))
-    reward = forward_reward + healthy_reward - ctrl_cost
+    reward = forward_reward + healthy_reward + further_reward - ctrl_cost
 
     terminated = not healthy # if healthy then not terminated, if not healthy then terminated
     observation = self._get_obs()
@@ -105,6 +137,7 @@ class BipedEnv(MujocoEnv):
         "x_velocity": x_velocity,
         "reward_forward": forward_reward,
         "reward_survive": healthy_reward,
+        "reward_further": further_reward,
         "reward_ctrl": -ctrl_cost,
     }
 
