@@ -1,0 +1,29 @@
+{
+  "target": "pico",
+  "time_ms": 8.855985,
+  "budget_ms": 8.0,
+  "budget_used": 1.106998125,
+  "fast_enough": false,
+  "cycles_per_step": 1106998.125,
+  "instructions_per_step": null,
+  "timing_note": "cycles counted by rp2040js",
+  "max_abs_err": 1.07e-06,
+  "matches_pytorch": true,
+  "ram_bytes": 620,
+  "flash_bytes": 26168,
+  "fits_memory": true,
+  "checkpoint": "pytorch/biped8/runs/Biped8-v0__ppo_easier3__1__1796919612/checkpoints/checkpoint-999424.pt",
+  "finished": "2026-12-11 18:29:31",
+  "raw": {
+    "cycles_per_step": 1106998.125,
+    "steps": 16,
+    "check": {
+      "max_abs_err": 1.07e-06,
+      "ram_bytes": 620,
+      "flash_bytes": 26168,
+      "checksum": 0.297446
+    }
+  },
+  "alt_clock_mhz": 200,
+  "alt_time_ms": 5.534990625
+}

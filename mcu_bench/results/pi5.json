@@ -1,0 +1,27 @@
+{
+  "target": "pi5",
+  "time_ms": 0.009928333333333334,
+  "budget_ms": 8.0,
+  "budget_used": 0.0012410416666666668,
+  "fast_enough": true,
+  "cycles_per_step": 23828.0,
+  "instructions_per_step": 47656,
+  "timing_note": "exact instruction count from QEMU x 0.5 cycles per instruction (assumed)",
+  "max_abs_err": 8.94e-07,
+  "matches_pytorch": true,
+  "ram_bytes": 620,
+  "flash_bytes": 26168,
+  "fits_memory": true,
+  "checkpoint": "pytorch/biped8/runs/Biped8-v0__ppo_easier3__1__1796919612/checkpoints/checkpoint-999424.pt",
+  "finished": "2026-12-11 18:35:31",
+  "raw": {
+    "instructions_per_step": 47656,
+    "binary_bytes": 705616,
+    "check": {
+      "max_abs_err": 8.94e-07,
+      "ram_bytes": 620,
+      "flash_bytes": 26168,
+      "checksum": 0
+    }
+  }
+}
