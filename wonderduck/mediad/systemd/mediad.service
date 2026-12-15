@@ -1,0 +1,39 @@
+[Unit]
+Description=Robot camera, WebRTC and snapshots
+
+After=robotd.service local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/opt/robot/daemon/current/bin/mediad
+
+User=mediad
+Group=mediad
+SupplementaryGroups=video render robot
+
+Restart=always
+RestartSec=5s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+Environment=GST_PLUGIN_PATH=/usr/local/lib/gstreamer-1.0
+Environment=RUST_LOG=info
+Environment=mpp_log_level=3
+StandardOutput=journal
+StandardError=journal
+
+RuntimeDirectory=mediad
+
+[Install]
+WantedBy=multi-user.target

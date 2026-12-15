@@ -1,0 +1,58 @@
+# The head ToF sensor daemon.
+#
+# Perception, deliberately not inside `robotd`: bringing this sensor up uploads
+# ~90 KB of firmware over I²C taking seconds, the bus is shared with the audio
+# codec, and most ducks have no sensor fitted at all — none of which belongs in
+# the process that owns the motors.
+#
+# robotd starts this unit as a Wants dependency. The optional sensor is
+# probed asynchronously, including on boards without a sensor.
+[Unit]
+Description=Robot head ToF sensor daemon
+After=robotd.service
+PartOf=robotd.service
+RequiresMountsFor=/home/wonderduck/wonderduck
+# The i2c3 bus arrives with the device-tree overlay, so there is nothing to wait
+# for at the unit level — the daemon retries the bus with a backoff instead,
+# which also covers a sensor plugged in later.
+
+[Service]
+Type=exec
+ExecStart=/run/tofd/tofd
+User=tofd
+Group=tofd
+# i2c  — /dev/i2c-* is root:i2c mode 0660, which is the whole of this daemon's
+#        privileged access
+# robot — so the depth socket can be handed to the group that may watch the
+#        robot, exactly as padd does with its pad tap
+SupplementaryGroups=i2c robot
+Restart=always
+RestartSec=5s
+
+# Same hardening as `padd`, minus the parts that would take the bus away.
+# `PrivateDevices=` is deliberately NOT set: it would replace /dev with a minimal
+# one that has no i2c node, and the failure would read as "no sensor fitted".
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/wonderduck/wonderduck/target/release/tofd:/run/tofd/tofd
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+
+Environment=RUST_LOG=info
+StandardOutput=journal
+StandardError=journal
+RuntimeDirectory=tofd
+
+[Install]
+WantedBy=robotd.service

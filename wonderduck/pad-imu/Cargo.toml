@@ -1,0 +1,10 @@
+# Gamepad attitude filter for robotctl monitor's raw IMU stream from padd.
+[package]
+name = "pad-imu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+duck-ipc-proto = { path = "../duck-ipc-proto" }
