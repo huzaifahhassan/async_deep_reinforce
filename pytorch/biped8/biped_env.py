@@ -44,9 +44,19 @@ def tilt_from_quat(q):
 
 
 class BipedEnv(MujocoEnv):
-  """Standing task for the 3D-printed biped. Observation: z (1) + orientation
-  quaternion (4) + 8 joint angles + qvel (14) = 27. Action: target angle for
-  each of the 8 leg joints, written to the <position> PD actuators' ctrl."""
+  """Standing/walking task for the 3D-printed biped. Action: target angle for
+  each of the 8 leg joints, written to the <position> PD actuators' ctrl.
+
+  Observation (41) = actor part (15) + privileged part (26), for an
+  asymmetric actor-critic: the actor (the policy that runs on the robot) gets
+  only what the real hardware can sense; the critic, used only in training,
+  gets everything the simulator knows.
+    actor:      height above the ground under the Base (1, ToF x cos(tilt)),
+                gravity direction in the body frame (3, IMU tilt),
+                body angular velocity (3, gyro), last servo command (8)
+    privileged: orientation quaternion (4, includes heading, which drifts on a
+                real IMU), true joint angles (8, MG996 servos have no
+                encoders), qvel (14, includes linear velocity)."""
 
   metadata = {
       "render_modes": ["human", "rgb_array", "depth_array", "rgbd_tuple"],
@@ -61,6 +71,7 @@ class BipedEnv(MujocoEnv):
       model_path = os.path.abspath(xml_file)
     else:
       model_path = os.path.join(_ROBOT_DIR, xml_file)
+    self._last_action = np.zeros(ACTION_SIZE)  # the servo command the robot last sent
     observation_space = Box(low=-np.inf, high=np.inf, shape=(OBS_SIZE,), dtype=np.float64)
     MujocoEnv.__init__(self, model_path, FRAME_SKIP,
                         observation_space=observation_space, **kwargs)
@@ -69,9 +80,21 @@ class BipedEnv(MujocoEnv):
     self._floor_z = self.model.geom("floor").pos[2]
 
   def _get_obs(self):
-    position = self.data.qpos.flat[2:]  # drop x, y -- not just x, this robot isn't planar
-    velocity = np.clip(self.data.qvel.flat, -10, 10)
-    return np.concatenate([position, velocity])
+    quat = self.data.qpos[3:7]
+    actor = np.concatenate([
+        # height above the ground under the Base, not world z: what a downward
+        # ToF measures, and on stairs world z keeps rising while this doesn't
+        [self.base_height],
+        rotate_vector_by_quat(_conj(quat), np.array([0.0, 0.0, -1.0])),  # gravity in body frame
+        np.clip(self.data.qvel[3:6], -10, 10),  # free joint angular velocity is in the body frame, like a gyro
+        self._last_action,
+    ])
+    privileged = np.concatenate([
+        quat,
+        self.data.qpos[7:],  # true joint angles
+        np.clip(self.data.qvel.flat, -10, 10),
+    ])
+    return np.concatenate([actor, privileged])
 
   @property
   def base_height(self):
@@ -114,10 +137,22 @@ class BipedEnv(MujocoEnv):
         low=noise_low, high=noise_high, size=self.model.nq)
     qvel = self.init_qvel + self.np_random.uniform(
         low=noise_low, high=noise_high, size=self.model.nv)
+    self._last_action = np.zeros(ACTION_SIZE)
     self.set_state(qpos, qvel)
+    # the joint noise can bend a leg so a foot starts a few mm inside the floor;
+    # the stiff sole contact would then kick the robot out on the first step.
+    # Lift the whole robot by the deepest overlap with the ground instead.
+    world_geom = self.model.geom_bodyid == 0
+    overlaps = [c.dist for c in self.data.contact[:self.data.ncon]
+                if world_geom[c.geom1] or world_geom[c.geom2]]  # set_state ran mj_forward
+    if overlaps and min(overlaps) < 0:
+      qpos[2] -= min(overlaps)
+      self.set_state(qpos, qvel)
     return self._get_obs()
 
   def step(self, action):
+    # the servos can only reach their range, so that is the command the robot "sent"
+    self._last_action = np.clip(action, self.action_space.low, self.action_space.high)
     x_position_before = self.data.qpos[0]
     self.do_simulation(action, self.frame_skip) # this just runs the actions not return as of yet
     x_position_after = self.data.qpos[0]

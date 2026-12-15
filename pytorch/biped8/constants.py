@@ -7,7 +7,15 @@
 # full derivation of every value below.
 
 ENV_ID = "Biped8-v0"
-OBS_SIZE = 27   # z (1) + orientation quaternion (4) + 8 joint angles + qvel (14)
+# Observation = [actor part | privileged part] (asymmetric actor-critic, PPO).
+# The actor gets only what the real robot can sense: MG996 servos have no
+# encoders, so no joint angles; an accelerometer+gyro IMU gives tilt (gravity
+# direction) and rotation rates but no drift-free velocity or heading; a ToF
+# gives height. The critic -- used only in training -- also gets the full
+# simulator state.
+ACTOR_OBS_SIZE = 15  # height above ground (1) + gravity in body frame (3) + gyro (3) + last servo command (8)
+PRIVILEGED_OBS_SIZE = 26  # quaternion (4) + true joint angles (8) + qvel (14)
+OBS_SIZE = ACTOR_OBS_SIZE + PRIVILEGED_OBS_SIZE  # 41, what the env returns and the critic sees
 ACTION_SIZE = 8 # target angle for left roll, upper, lower, foot, then the same on the right
 HIDDEN_SIZE = 200 # two FC layers of this width, per the paper's continuous-control network
 

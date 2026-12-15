@@ -85,7 +85,7 @@ def load_policy(path, env):
     def act(obs):
         normalised = np.clip((obs - obs_mean) / obs_std, -10, 10)
         with torch.no_grad():
-            mean = model.mean_net(torch.as_tensor(normalised, dtype=torch.float32)[None])
+            mean = model.policy_mean(torch.as_tensor(normalised, dtype=torch.float32)[None])  # actor part only
         return mean[0].numpy()
     return act
 

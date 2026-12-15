@@ -27,7 +27,7 @@ from torch.distributions.normal import Normal
 from torch.utils.tensorboard import SummaryWriter
 
 import biped_env  # noqa: F401  # biped8: registers Biped8-v0 as an import side effect
-from constants import ENV_ID  # biped8
+from constants import ENV_ID, OBS_SIZE, ACTOR_OBS_SIZE  # biped8
 
 
 @dataclass
@@ -166,11 +166,18 @@ def layer_init(layer, std=np.sqrt(2), bias_const=0.0):
 class PPOGaussianACNetwork(nn.Module):
     """CleanRL's `Agent`. Same job as model.py's GaussianACNetwork (Gaussian
     policy mean + state-independent log_std + value V), but the actor and
-    critic are two separate networks instead of sharing a body."""
+    critic are two separate networks instead of sharing a body.
+
+    biped8: asymmetric actor-critic. The env's observation is [actor part |
+    privileged part]; the actor (mean_net, the network deployed on the robot)
+    reads only the first ACTOR_OBS_SIZE values -- what the real sensors give --
+    while the critic (value_net, training only) reads all of them. Any other
+    env (different observation size) keeps the symmetric CleanRL setup."""
 
     def __init__(self, envs):
         super().__init__()
         obs_size = np.array(envs.single_observation_space.shape).prod()
+        self.actor_obs_size = ACTOR_OBS_SIZE if obs_size == OBS_SIZE else obs_size
         action_size = np.prod(envs.single_action_space.shape)
         self.value_net = nn.Sequential(
             layer_init(nn.Linear(obs_size, 64)),
@@ -180,7 +187,7 @@ class PPOGaussianACNetwork(nn.Module):
             layer_init(nn.Linear(64, 1), std=1.0),
         )
         self.mean_net = nn.Sequential(
-            layer_init(nn.Linear(obs_size, 64)),
+            layer_init(nn.Linear(self.actor_obs_size, 64)),
             nn.Tanh(),
             layer_init(nn.Linear(64, 64)),
             nn.Tanh(),
@@ -191,8 +198,11 @@ class PPOGaussianACNetwork(nn.Module):
     def run_value(self, obs):
         return self.value_net(obs)
 
+    def policy_mean(self, obs):
+        return self.mean_net(obs[..., :self.actor_obs_size])
+
     def run_policy_and_value(self, obs, action=None):
-        mean = self.mean_net(obs)
+        mean = self.policy_mean(obs)
         log_std = self.log_std.expand_as(mean)
         std = torch.exp(log_std)
         dist = Normal(mean, std)
