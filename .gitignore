@@ -1,0 +1,66 @@
+# Cargo build outputs
+target/
+.runtime-install.lock
+.runtime-release.json
+.runtime-transaction-*/
+.software-update.lock
+.software-update-status.json
+.software-update-recovery.json
+.software-update-backup.json
+.software-update-recovery/
+.software-update-*/
+
+# Private keys and local secrets
+*.key
+*.pem
+secret*
+!*.pub
+
+# Release output. Contains artifacts and signatures; regenerate rather than commit.
+/dist
+/staged
+
+# Local verification output
+/verify
+
+# Local simulation and training checkouts are separate repositories.
+/microduck_rl/
+/mjlab/
+/bam/
+
+# Python tooling and local environments
+__pycache__/
+.venv/
+
+# Local agent instructions are provided by the workspace, not source code.
+/AGENTS.md
+
+# Local integration documentation.
+/docs/
+
+# Runtime data and private settings in the installed source root.
+/media-runtime-candidate/
+/onnxruntime-linux-*/
+/model-current/
+/model-pending/
+/model-defaults/
+/model-history/
+/models/
+/calibrations/
+/deploy/calibration/
+/deploy/imu-pose-standing.json
+/exports/
+/records/
+/venv/
+/bin/
+/logs/
+/downloads/
+/diagnostics/
+/experiments/
+/scripts/voice/assets/
+/staging/
+/policies_bk/
+/policies_velocity_office_imu_ok/
+/policies/*
+/pet-detect/models/*.onnx
+/*.onnx
