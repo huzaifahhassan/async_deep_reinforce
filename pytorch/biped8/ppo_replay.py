@@ -9,6 +9,10 @@
 # observations are normalised with the running mean/var saved in the
 # checkpoint -- the network never saw raw observations during training, so
 # replaying without them would feed it numbers on the wrong scale.
+#
+# It also plays SAC checkpoints (sac_continuous_action.py): --checkpoint
+# works with either, and sac_replay.py is this script defaulting to the
+# newest SAC run instead of the newest PPO one.
 import argparse
 import glob
 import os
@@ -37,30 +41,57 @@ def follow_robot(env, render_mode):
     viewer.cam.lookat[:] = env.unwrapped.data.body("Base").xpos
 
 
-def find_latest_checkpoint():
+def checkpoint_algo(checkpoint):
+    return checkpoint.get("algo", "ppo")  # PPO checkpoints predate the "algo" key
+
+
+def find_latest_checkpoint(algo):
+    # newest run (by folder time) whose checkpoints were written by `algo`
     paths = glob.glob(f"runs/{ENV_ID}__*/checkpoints/checkpoint-*.pt")
-    if not paths:
-        raise SystemExit(f"no PPO checkpoints under runs/{ENV_ID}__*/ -- train first")
-    run_dir = max({p.split("checkpoints")[0] for p in paths}, key=os.path.getmtime)
-    in_run = [p for p in paths if p.startswith(run_dir)]
-    return max(in_run, key=lambda p: int(re.search(r"checkpoint-(\d+)\.pt$", p).group(1)))
+    step = lambda p: int(re.search(r"checkpoint-(\d+)\.pt$", p).group(1))
+    for run_dir in sorted({p.split("checkpoints")[0] for p in paths}, key=os.path.getmtime, reverse=True):
+        newest = max((p for p in paths if p.startswith(run_dir)), key=step)
+        if checkpoint_algo(torch.load(newest, map_location="cpu", weights_only=False)) == algo:
+            return newest
+    raise SystemExit(f"no {algo.upper()} checkpoints under runs/{ENV_ID}__*/ -- train first")
 
 
 def load_policy(path, env):
+    """Returns act(obs) -> action: the policy's mean action, no sampling."""
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    # PPOGaussianACNetwork reads the sizes off a vector env; give it just those two fields
+    # the networks read the sizes off a vector env; give them just those two fields
     spaces = types.SimpleNamespace(single_observation_space=env.observation_space,
                                    single_action_space=env.action_space)
+    print(f"loaded {path}  ({checkpoint_algo(checkpoint).upper()}, global_t={checkpoint['global_t']})")
+
+    if checkpoint_algo(checkpoint) == "sac":
+        from sac_continuous_action import Actor
+
+        actor = Actor(spaces)
+        actor.load_state_dict(checkpoint["actor"])
+        actor.eval()
+
+        def act(obs):  # SAC sees raw observations; its mean is already tanh-squashed and scaled
+            with torch.no_grad():
+                _, _, mean = actor.get_action(torch.as_tensor(obs, dtype=torch.float32)[None])
+            return mean[0].numpy()
+        return act
+
     model = PPOGaussianACNetwork(spaces)
     model.load_state_dict(checkpoint["model"])
     model.eval()
-    obs_std = np.sqrt(checkpoint["obs_var"] + checkpoint["obs_epsilon"])
-    print(f"loaded {path}  (global_t={checkpoint['global_t']})")
-    return model, checkpoint["obs_mean"], obs_std
+    obs_mean, obs_std = checkpoint["obs_mean"], np.sqrt(checkpoint["obs_var"] + checkpoint["obs_epsilon"])
+
+    def act(obs):
+        normalised = np.clip((obs - obs_mean) / obs_std, -10, 10)
+        with torch.no_grad():
+            mean = model.mean_net(torch.as_tensor(normalised, dtype=torch.float32)[None])
+        return mean[0].numpy()
+    return act
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main(algo="ppo"):
+    parser = argparse.ArgumentParser(description=f"replay a trained {algo.upper()} policy")
     parser.add_argument("--checkpoint", default=None, help="default: newest checkpoint of newest run")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--max-steps", type=int, default=MAX_EPISODE_STEPS, help="episode length (default: training's)")
@@ -88,7 +119,7 @@ def main():
                        max_episode_steps=args.max_steps, **scene)
         writer = None
 
-    model, obs_mean, obs_std = load_policy(args.checkpoint or find_latest_checkpoint(), env)
+    act = load_policy(args.checkpoint or find_latest_checkpoint(algo), env)
     frame_time = env.unwrapped.dt / args.speed
 
     for episode in range(args.episodes):
@@ -96,10 +127,7 @@ def main():
         episode_reward, steps, terminal = 0.0, 0, False
         while not terminal:
             started = time.perf_counter()
-            normalised = np.clip((obs - obs_mean) / obs_std, -10, 10)
-            with torch.no_grad():
-                mean = model.mean_net(torch.as_tensor(normalised, dtype=torch.float32)[None])
-            action = np.clip(mean[0].numpy(), env.action_space.low, env.action_space.high)
+            action = np.clip(act(obs), env.action_space.low, env.action_space.high)
             obs, reward, terminated, truncated, _ = env.step(action)
             episode_reward += reward
             steps += 1
