@@ -27,7 +27,7 @@ import tyro
 from torch.utils.tensorboard import SummaryWriter
 
 import biped_env  # noqa: F401  # biped8: registers Biped8-v0 as an import side effect
-from constants import ENV_ID  # biped8
+from constants import ACTOR_OBS_SIZE, ENV_ID, OBS_SIZE  # biped8
 
 
 @dataclass
@@ -169,9 +169,17 @@ LOG_STD_MIN = -5
 
 
 class Actor(nn.Module):
+    """biped8: asymmetric, like ppo_continuous_action.py. The env's observation
+    is [actor part | privileged part]; the actor (deployed on the robot) reads
+    only the first ACTOR_OBS_SIZE values -- what the real sensors give -- while
+    the twin Q networks (training only) read all of them. Any other env keeps
+    CleanRL's symmetric setup."""
+
     def __init__(self, env):
         super().__init__()
-        self.fc1 = nn.Linear(np.array(env.single_observation_space.shape).prod(), 256)
+        obs_size = int(np.array(env.single_observation_space.shape).prod())
+        self.actor_obs_size = ACTOR_OBS_SIZE if obs_size == OBS_SIZE else obs_size
+        self.fc1 = nn.Linear(self.actor_obs_size, 256)
         self.fc2 = nn.Linear(256, 256)
         self.fc_mean = nn.Linear(256, np.prod(env.single_action_space.shape))
         self.fc_logstd = nn.Linear(256, np.prod(env.single_action_space.shape))
@@ -192,7 +200,7 @@ class Actor(nn.Module):
         )
 
     def forward(self, x):
-        x = F.relu(self.fc1(x))
+        x = F.relu(self.fc1(x[..., :self.actor_obs_size]))  # biped8: sensors only
         x = F.relu(self.fc2(x))
         mean = self.fc_mean(x)
         log_std = self.fc_logstd(x)
